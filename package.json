@@ -1,0 +1,26 @@
+{
+  "name": "vite-plus-starter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "vp run -r check",
+    "dev": "vp run -r dev",
+    "prepare": "vp config",
+    "ready": "vp run -r check && vp run -r test && vp run -r build"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.3.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
