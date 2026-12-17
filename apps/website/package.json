@@ -7,7 +7,8 @@
     "build": "vp build",
     "check": "vue-tsc --noEmit && vp check --fix && stylelint \"src/**/*.{css,vue}\"",
     "dev": "vp dev",
-    "preview": "vp preview"
+    "preview": "vp preview",
+    "test": "vp test"
   },
   "dependencies": {
     "antdv-next": "catalog:",
