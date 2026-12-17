@@ -1,3 +1,4 @@
 #!/usr/bin/env sh
 vp staged || exit $?
-vp -C apps/website exec vue-tsc --noEmit
+vp -C apps/website exec vue-tsc --noEmit || exit $?
+vp -C apps/website exec stylelint 'src/**/*.{css,vue}'
