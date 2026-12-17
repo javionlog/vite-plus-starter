@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { mergeProps } from "vue";
-import { forwardComponentRef } from "@/utils";
+import { forwardRef } from "@/utils";
 
 import type { TabsProps, TabsSlots, TabsRef } from "antdv-next";
 
@@ -11,19 +11,19 @@ defineOptions({
 
 type Props = TabsProps & {};
 type Slots = TabsSlots & {};
-type InstanceRef = TabsRef & {};
+type Expose = TabsRef & {};
 
 const props = withDefaults(defineProps<Props>(), {});
 
 const slots = defineSlots<Slots>();
 
-const { exposed, instanceRef } = forwardComponentRef<InstanceRef>();
+const { exposed, setRef } = forwardRef<Expose>();
 
-defineExpose<InstanceRef>(exposed);
+defineExpose<Expose>(exposed);
 </script>
 
 <template>
-  <ATabs :ref="instanceRef" v-bind="mergeProps($attrs, props)">
+  <ATabs :ref="setRef" v-bind="mergeProps($attrs, props)">
     <template v-for="(_, name) in slots" #[name]="scope">
       <slot :name="name" v-bind="scope as any" />
     </template>

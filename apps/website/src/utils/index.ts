@@ -1,1 +1,1 @@
-export * from "./forward-component-ref";
+export * from "./forward-ref";

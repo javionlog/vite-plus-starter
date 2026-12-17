@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
-import { forwardComponentRef } from "../src/utils/forward-component-ref";
+import { forwardRef } from "../src/utils/forward-ref";
 
 import type { ComponentPublicInstance } from "vue";
 
-describe("forwardComponentRef", () => {
+describe("forwardRef", () => {
   test("forwards current properties and binds methods to the instance", () => {
-    const { exposed, instanceRef } = forwardComponentRef<{ value: number; read: () => number }>();
+    const { exposed, setRef } = forwardRef<{ value: number; read: () => number }>();
     const instance = {
       $: {},
       value: 1,
@@ -14,7 +14,7 @@ describe("forwardComponentRef", () => {
       },
     };
 
-    instanceRef(instance as unknown as ComponentPublicInstance);
+    setRef(instance as unknown as ComponentPublicInstance);
     instance.value = 2;
 
     expect(exposed.value).toBe(2);
@@ -22,21 +22,21 @@ describe("forwardComponentRef", () => {
   });
 
   test("replaces and clears forwarded properties when the instance changes", () => {
-    const { exposed, instanceRef } = forwardComponentRef<Record<string, unknown>>();
-    instanceRef({ $: {}, oldValue: 1 } as unknown as ComponentPublicInstance);
-    instanceRef({ $: {}, newValue: 2 } as unknown as ComponentPublicInstance);
+    const { exposed, setRef } = forwardRef<Record<string, unknown>>();
+    setRef({ $: {}, oldValue: 1 } as unknown as ComponentPublicInstance);
+    setRef({ $: {}, newValue: 2 } as unknown as ComponentPublicInstance);
 
     expect(exposed).not.toHaveProperty("oldValue");
     expect(exposed.newValue).toBe(2);
 
-    instanceRef(null);
+    setRef(null);
     expect(Object.keys(exposed)).toEqual([]);
   });
 
   test("ignores DOM elements after clearing the previous instance", () => {
-    const { exposed, instanceRef } = forwardComponentRef<Record<string, unknown>>();
-    instanceRef({ $: {}, value: 1 } as unknown as ComponentPublicInstance);
-    instanceRef({} as Element);
+    const { exposed, setRef } = forwardRef<Record<string, unknown>>();
+    setRef({ $: {}, value: 1 } as unknown as ComponentPublicInstance);
+    setRef({} as Element);
 
     expect(Object.keys(exposed)).toEqual([]);
   });

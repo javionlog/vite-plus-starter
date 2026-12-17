@@ -1,9 +1,9 @@
 import type { ComponentPublicInstance } from "vue";
 
-export const forwardComponentRef = <T extends object>() => {
+export const forwardRef = <T extends object>() => {
   const exposed = {} as T;
 
-  const instanceRef = (instance: Element | ComponentPublicInstance | null) => {
+  const setRef = (instance: Element | ComponentPublicInstance | null) => {
     for (const key of Object.keys(exposed)) {
       Reflect.deleteProperty(exposed, key);
     }
@@ -22,5 +22,5 @@ export const forwardComponentRef = <T extends object>() => {
     }
   };
 
-  return { exposed, instanceRef };
+  return { exposed, setRef };
 };

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { mergeProps } from "vue";
-import { forwardComponentRef } from "@/utils";
+import { forwardRef } from "@/utils";
 
 import type { InputProps, InputSlots, InputRef } from "antdv-next";
 
@@ -11,19 +11,19 @@ defineOptions({
 
 type Props = InputProps & {};
 type Slots = InputSlots & {};
-type InstanceRef = InputRef & {};
+type Expose = InputRef & {};
 
 const props = withDefaults(defineProps<Props>(), {});
 
 const slots = defineSlots<Slots>();
 
-const { exposed, instanceRef } = forwardComponentRef<InstanceRef>();
+const { exposed, setRef } = forwardRef<Expose>();
 
-defineExpose<InstanceRef>(exposed);
+defineExpose<Expose>(exposed);
 </script>
 
 <template>
-  <AInput :ref="instanceRef" v-bind="mergeProps($attrs, props)">
+  <AInput :ref="setRef" v-bind="mergeProps($attrs, props)">
     <template v-for="(_, name) in slots">
       <slot :name="name" />
     </template>
