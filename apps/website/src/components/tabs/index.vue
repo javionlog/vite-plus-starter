@@ -1,25 +1,26 @@
 <script setup lang="ts">
-import { mergeProps } from "vue";
-import { forwardRef } from "@/utils";
+import type { TabsProps, TabsSlots, TabsRef } from 'antdv-next'
 
-import type { TabsProps, TabsSlots, TabsRef } from "antdv-next";
+import { mergeProps } from 'vue'
+
+import { forwardRef } from '@/utils'
 
 defineOptions({
-  name: "GlTabs",
+  name: 'GlTabs',
   inheritAttrs: false,
-});
+})
 
-type Props = TabsProps & {};
-type Slots = TabsSlots & {};
-type Expose = TabsRef & {};
+type Props = TabsProps & {}
+type Slots = TabsSlots & {}
+type Expose = TabsRef & {}
 
-const props = withDefaults(defineProps<Props>(), {});
+const props = withDefaults(defineProps<Props>(), {})
 
-const slots = defineSlots<Slots>();
+const slots = defineSlots<Slots>()
 
-const { exposed, setRef } = forwardRef<Expose>();
+const { exposed, setRef } = forwardRef<Expose>()
 
-defineExpose<Expose>(exposed);
+defineExpose<Expose>(exposed)
 </script>
 
 <template>

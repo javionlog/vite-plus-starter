@@ -1,1 +1,1 @@
-export * from "./forward-ref";
+export * from './forward-ref'

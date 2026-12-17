@@ -1,17 +1,17 @@
-import { AntdvNextResolver } from "@antdv-next/auto-import-resolver";
-import tailwindcss from "@tailwindcss/vite";
-import vue from "@vitejs/plugin-vue";
-import vueJsx from "@vitejs/plugin-vue-jsx";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import Components from "unplugin-vue-components/vite";
-import { defineConfig } from "vite-plus";
+import { AntdvNextResolver } from '@antdv-next/auto-import-resolver'
+import tailwindcss from '@tailwindcss/vite'
+import vue from '@vitejs/plugin-vue'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import Components from 'unplugin-vue-components/vite'
+import { defineConfig } from 'vite-plus'
 
-const dirname = fileURLToPath(new URL(".", import.meta.url));
+const dirname = fileURLToPath(new URL('.', import.meta.url))
 
 const getPath = (path: string) => {
-  return resolve(dirname, path);
-};
+  return resolve(dirname, path)
+}
 
 export default defineConfig({
   plugins: [
@@ -19,15 +19,15 @@ export default defineConfig({
     vueJsx(),
     tailwindcss(),
     Components({
-      dirs: ["src/components"],
-      prefix: "Gl",
-      dts: "src/types/components.d.ts",
+      dirs: ['src/components'],
+      prefix: 'Gl',
+      dts: 'src/types/components.d.ts',
       resolvers: [AntdvNextResolver()],
     }),
   ],
   resolve: {
     alias: {
-      "@": getPath("src"),
+      '@': getPath('src'),
     },
   },
-});
+})

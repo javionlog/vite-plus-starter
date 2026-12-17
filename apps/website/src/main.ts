@@ -1,7 +1,8 @@
-import { createApp } from "vue";
-import App from "./app.vue";
-import "./style.css";
+import { createApp } from 'vue'
 
-const app = createApp(App);
+import App from './app.vue'
+import './style.css'
 
-app.mount("#app");
+const app = createApp(App)
+
+app.mount('#app')

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "vp run -r check",
+    "check": "vp run -r check --fix",
     "dev": "vp run -r dev",
     "prepare": "vp config && node scripts/prepare-hooks.js",
     "ready": "vp run -r check && vp run -r test && vp run -r build"

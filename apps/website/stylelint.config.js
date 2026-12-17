@@ -1,28 +1,28 @@
 export default {
-  extends: ["stylelint-config-standard", "stylelint-config-recess-order"],
+  extends: ['stylelint-config-standard', 'stylelint-config-recess-order'],
   overrides: [
     {
-      files: ["**/*.vue"],
-      customSyntax: "postcss-html",
+      files: ['**/*.vue'],
+      customSyntax: 'postcss-html',
     },
   ],
   rules: {
-    "import-notation": "string",
-    "at-rule-no-unknown": [
+    'import-notation': 'string',
+    'at-rule-no-unknown': [
       true,
       {
         ignoreAtRules: [
-          "apply",
-          "config",
-          "custom-variant",
-          "plugin",
-          "reference",
-          "source",
-          "theme",
-          "utility",
-          "variant",
+          'apply',
+          'config',
+          'custom-variant',
+          'plugin',
+          'reference',
+          'source',
+          'theme',
+          'utility',
+          'variant',
         ],
       },
     ],
   },
-};
+}

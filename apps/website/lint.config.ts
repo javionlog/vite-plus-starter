@@ -1,34 +1,34 @@
-import { readFileSync } from "node:fs";
+import type { OxlintOverride } from 'vite-plus/lint'
 
-import type { OxlintOverride } from "vite-plus/lint";
+import { readFileSync } from 'node:fs'
 
-const componentTypes = new URL("./src/types/components.d.ts", import.meta.url);
-let componentDeclarations = "";
+const componentTypes = new URL('./src/types/components.d.ts', import.meta.url)
+let componentDeclarations = ''
 try {
-  componentDeclarations = readFileSync(componentTypes, "utf8");
+  componentDeclarations = readFileSync(componentTypes, 'utf8')
 } catch (error) {
-  if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
-    throw error;
+  if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+    throw error
   }
 }
 const componentGlobals = Object.fromEntries(
-  [...componentDeclarations.matchAll(/^\s+const (\w+):\s*\(?typeof import\(/gm)].map((match) => [
+  [...componentDeclarations.matchAll(/^\s+const (\w+):\s*\(?typeof import\(/gm)].map(match => [
     match[1],
-    "readonly" as const,
+    'readonly' as const,
   ]),
-);
+)
 
 export const websiteLint = {
-  ignorePatterns: ["apps/website/src/types/components.d.ts"],
+  ignorePatterns: ['apps/website/src/types/components.d.ts'],
   overrides: [
     {
-      files: ["apps/website/**"],
+      files: ['apps/website/**'],
       env: { vue: true },
-      plugins: ["vue"],
+      plugins: ['vue'],
     },
     {
-      files: ["apps/website/src/**"],
+      files: ['apps/website/src/**'],
       globals: componentGlobals,
     },
   ] satisfies Array<OxlintOverride>,
-};
+}

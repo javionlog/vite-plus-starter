@@ -1,4 +1,4 @@
 @layer theme, base, antd, components, utilities;
 
-@import "tailwindcss";
-@import "@antdv-next/tailwind/compat.css";
+@import 'tailwindcss';
+@import '@antdv-next/tailwind/compat.css';
