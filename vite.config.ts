@@ -1,4 +1,3 @@
-import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 import { websiteLint } from "./apps/website/lint.config";
 
@@ -27,10 +26,9 @@ export default defineConfig({
     },
   },
   lint: {
-    extends: [cloudflare],
-    env: { ...cloudflare.env },
-    ignorePatterns: [...cloudflare.ignorePatterns, ...websiteLint.ignorePatterns],
-    options: { typeCheck: true },
+    env: {},
+    ignorePatterns: [...websiteLint.ignorePatterns],
+    options: { typeCheck: true, typeAware: true },
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "jsx-a11y"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     overrides: websiteLint.overrides,
