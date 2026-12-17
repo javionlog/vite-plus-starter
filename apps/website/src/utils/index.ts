@@ -1,3 +1,1 @@
-export const sayHi = () => {
-  return "Hi";
-};
+export * from "./forward-component-ref";

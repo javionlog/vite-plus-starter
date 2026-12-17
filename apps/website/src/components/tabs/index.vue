@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { mergeProps } from "vue";
-import { forwardComponentRef } from "@/utils/forward-component-ref";
+import { forwardComponentRef } from "@/utils";
 
 import type { TabsProps, TabsSlots, TabsRef } from "antdv-next";
 

@@ -1,6 +1,6 @@
 import type { ComponentPublicInstance } from "vue";
 
-export function forwardComponentRef<T extends object>() {
+export const forwardComponentRef = <T extends object>() => {
   const exposed = {} as T;
 
   const instanceRef = (instance: Element | ComponentPublicInstance | null) => {
@@ -23,4 +23,4 @@ export function forwardComponentRef<T extends object>() {
   };
 
   return { exposed, instanceRef };
-}
+};
