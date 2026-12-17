@@ -3,7 +3,7 @@ import { websiteLint } from "./apps/website/lint.config";
 
 export default defineConfig({
   staged: {
-    "*": ["vp check --fix"],
+    "*": "vp check --fix",
   },
   fmt: {
     ignorePatterns: [...websiteLint.ignorePatterns],
@@ -26,7 +26,6 @@ export default defineConfig({
     },
   },
   lint: {
-    env: {},
     ignorePatterns: [...websiteLint.ignorePatterns],
     options: { typeCheck: true, typeAware: true },
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "jsx-a11y"],

@@ -19,7 +19,7 @@ const componentGlobals = Object.fromEntries(
 );
 
 export const websiteLint = {
-  ignorePatterns: ["**/components.d.ts"],
+  ignorePatterns: ["apps/website/src/types/components.d.ts"],
   overrides: [
     {
       files: ["apps/website/**"],
