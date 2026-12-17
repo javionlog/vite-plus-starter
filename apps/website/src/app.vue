@@ -45,7 +45,7 @@ onMounted(() => {
     <AConfigProvider>
       <AApp>
         <div>{{ modelValue }}</div>
-        <GlInput ref="input" v-model:value="modelValue" show-count="abc">
+        <GlInput ref="input" v-model:value="modelValue">
           <template #suffix>
             <UserOutlined />
           </template>

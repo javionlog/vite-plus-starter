@@ -6,7 +6,7 @@
   "scripts": {
     "check": "vp run -r check",
     "dev": "vp run -r dev",
-    "prepare": "vp config",
+    "prepare": "vp config && node scripts/prepare-hooks.js",
     "ready": "vp run -r check && vp run -r test && vp run -r build"
   },
   "devDependencies": {
