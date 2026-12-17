@@ -5,5 +5,3 @@ import "./style.css";
 const app = createApp(App);
 
 app.mount("#app");
-
-const a = "1";

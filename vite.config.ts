@@ -4,7 +4,7 @@ import { websiteLint } from "./apps/website/lint.config";
 
 export default defineConfig({
   staged: {
-    "*": "vp check --fix",
+    "*": ["vp check --fix"],
   },
   fmt: {
     ignorePatterns: [...websiteLint.ignorePatterns],
