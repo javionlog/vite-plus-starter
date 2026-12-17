@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { TabsProps, TabsSlots, TabsRef } from 'antdv-next'
-
 import { mergeProps } from 'vue'
-
 import { forwardRef } from '@/utils'
 
 defineOptions({

@@ -1,6 +1,5 @@
 <script setup lang="tsx">
 import type { TabsProps, TabsSlots } from 'antdv-next'
-
 import { UserOutlined } from '@antdv-next/icons'
 import { ref, useTemplateRef, onMounted } from 'vue'
 

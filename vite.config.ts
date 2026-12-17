@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite-plus'
-
 import { websiteLint } from './apps/website/lint.config'
 
 export default defineConfig({
@@ -13,6 +12,7 @@ export default defineConfig({
     jsxSingleQuote: true,
     arrowParens: 'avoid',
     sortImports: {
+      newlinesBetween: false,
       groups: [
         'type-import',
         'type-internal',

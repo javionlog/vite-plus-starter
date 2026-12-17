@@ -1,5 +1,4 @@
 import type { OxlintOverride } from 'vite-plus/lint'
-
 import { readFileSync } from 'node:fs'
 
 const componentTypes = new URL('./src/types/components.d.ts', import.meta.url)

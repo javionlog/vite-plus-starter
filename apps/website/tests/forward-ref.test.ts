@@ -1,7 +1,5 @@
 import type { ComponentPublicInstance } from 'vue'
-
 import { describe, expect, test } from 'vite-plus/test'
-
 import { forwardRef } from '../src/utils/forward-ref'
 
 describe('forwardRef', () => {
