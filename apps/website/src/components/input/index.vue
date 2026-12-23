@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { InputProps, InputSlots, InputRef } from 'antdv-next'
-import { mergeProps } from 'vue'
+import type { InputExpose, InputProps, InputSlots } from './type'
+import { Input } from 'antdv-next'
+import { h, mergeProps, useAttrs } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({
@@ -8,23 +9,35 @@ defineOptions({
   inheritAttrs: false,
 })
 
-type Props = InputProps & {}
-type Slots = InputSlots & {}
-type Expose = InputRef & {}
+type Props = InputProps
+type Slots = InputSlots
+type Expose = InputExpose
 
-const props = withDefaults(defineProps<Props>(), {})
+const props = withDefaults(defineProps<Props>(), {
+  readonly: undefined,
+  hidden: undefined,
+  autoFocus: undefined,
+  disabled: undefined,
+  bordered: undefined,
+  addonBefore: undefined,
+  addonAfter: undefined,
+  prefix: undefined,
+  suffix: undefined,
+  allowClear: undefined,
+  showCount: undefined,
+  changeOnComposing: undefined,
+})
 
 const slots = defineSlots<Slots>()
+const attrs = useAttrs()
 
 const { exposed, setRef } = forwardRef<Expose>()
 
 defineExpose<Expose>(exposed)
+
+const InnerControl = () => h(Input, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <AInput :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots">
-      <slot :name="name" />
-    </template>
-  </AInput>
+  <InnerControl />
 </template>

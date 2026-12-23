@@ -7,3 +7,15 @@
 - 自动组件声明可能被格式化为 `(typeof import(...))`，从声明提取 Oxlint globals 的正则需兼容两种写法。
 - Vue 3.5 SFC compiler needs TypeScript's JS APIs (ts.sys and resolveModuleName); TypeScript 7 lacks them.
 - vue-tsc 3.4.1 的 jsxSlots 辅助类型读取全局 JSX；仅增强 vue/jsx-runtime 不足以给 SFC TSX 子元素推断类型。
+- antdv-next FormItem 不会自动绑定子控件值；字段路径字符串按点拆分，数组路径保留字面键和数值索引。
+- antdv-next 1.8.5 FormItem preserve 默认为 false；卸载或 SSR 清理时可能直接删除传入 model 的字段。
+- Vue SFC 包装上游可选 Boolean props 时需显式 default: undefined，避免未传值被转换为 false 覆盖上游默认值。
+- Vue SFC 的 `/* @vue-ignore */` 会跳过被忽略类型中的运行时 props，包括包装组件自定义的字段。
+
+## 工作方式反馈
+
+- 表单项已有属性可表达时，不额外添加重复的 slots 配置。
+
+## 技术约定
+
+- 表单控件统一使用项目的二次封装组件，不保留原始 antdv-next 控件的自动绑定兼容。

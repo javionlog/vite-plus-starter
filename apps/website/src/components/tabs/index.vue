@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TabsProps, TabsSlots, TabsRef } from 'antdv-next'
+import type { TabsExpose, TabsProps, TabsSlots } from './type'
 import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
@@ -8,9 +8,9 @@ defineOptions({
   inheritAttrs: false,
 })
 
-type Props = TabsProps & {}
-type Slots = TabsSlots & {}
-type Expose = TabsRef & {}
+type Props = /* @vue-ignore */ TabsProps
+type Slots = TabsSlots
+type Expose = TabsExpose
 
 const props = withDefaults(defineProps<Props>(), {})
 
