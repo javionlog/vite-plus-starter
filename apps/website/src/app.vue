@@ -1,48 +1,13 @@
 <script setup lang="tsx">
-import type { TabsProps, TabsSlots } from 'antdv-next'
 import type { FormItemProps, FormExpose } from '@/components'
-import { UserOutlined } from '@antdv-next/icons'
-import { ref, useTemplateRef, onMounted } from 'vue'
-
-const inputValue = ref('hello')
-const inputRef = useTemplateRef('input')
-
-const tabItems: TabsProps['items'] = [
-  {
-    key: '1',
-    label: 'Tab 1',
-    content: 'Content of Tab Pane 1',
-  },
-  {
-    key: '2',
-    label: 'Tab 2',
-    content: 'Content of Tab Pane 2',
-  },
-  {
-    key: '3',
-    label: 'Tab 3',
-    content: 'Content of Tab Pane 3',
-  },
-]
-
-const Tabs = (
-  <GlTabs items={tabItems}>
-    {
-      {
-        contentRender: ({ item }) => item.content + 'Wooooo',
-      } satisfies Partial<TabsSlots>
-    }
-  </GlTabs>
-)
+import { ref, useTemplateRef } from 'vue'
 
 const formRef = useTemplateRef<FormExpose>('form')
 
-formRef.value?.clearValidate()
-
 const formModel = ref({
-  name: 'Alice',
+  name: '',
   gender: '',
-  age: '18',
+  age: '',
   height: '',
   weight: '',
   city: '',
@@ -53,7 +18,7 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
   {
     name: 'name',
     label: '姓名',
-    required: true,
+    rules: [{ required: true }],
     component: 'input',
   },
   {
@@ -136,25 +101,27 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
     component: 'input',
   },
 ]
-
-onMounted(() => {
-  inputRef.value?.focus()
-})
 </script>
 
 <template>
   <AStyleProvider layer>
     <AConfigProvider>
       <AApp>
-        <div>{{ inputValue }}</div>
-        <GlInput ref="input" v-model:value="inputValue">
-          <template #suffix>
-            <UserOutlined />
-          </template>
-        </GlInput>
-        <component :is="Tabs" />
-        <div class="mt-5">表单：{{ formModel }}</div>
-        <GlSearch ref="form" v-model="formModel" :items="formItems" :label-col="{ span: 8 }" />
+        <div class="my-5">表单结果：{{ formModel }}</div>
+        <GlSearch
+          ref="form"
+          v-model="formModel"
+          :items="formItems"
+          :label-col="{ span: 8 }"
+          :actions="{
+            search: {
+              disabled: !formModel.name?.trim(),
+              onClick: () => {
+                formRef?.validate()
+              },
+            },
+          }"
+        />
       </AApp>
     </AConfigProvider>
   </AStyleProvider>

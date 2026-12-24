@@ -3,8 +3,8 @@ import type { FormExpose, FormProps } from '../form/type'
 
 export type SearchProps<Values = Record<string, any>> = FormProps<Values> & {
   actions?: {
-    search: ButtonProps
-    reset: ButtonProps
+    search?: ButtonProps
+    reset?: ButtonProps
   } | null
 }
 
