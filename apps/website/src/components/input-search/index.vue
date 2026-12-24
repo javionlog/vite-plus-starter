@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { InputSearchExpose, InputSearchProps, InputSearchSlots } from './type'
 import { InputSearch } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlInputSearch', inheritAttrs: false })
@@ -28,13 +28,14 @@ const props = withDefaults(defineProps<Props>(), {
   changeOnComposing: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(InputSearch, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <InputSearch :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope = {}">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </InputSearch>
 </template>

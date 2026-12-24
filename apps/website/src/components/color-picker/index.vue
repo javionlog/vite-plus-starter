@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ColorPickerExpose, ColorPickerProps, ColorPickerSlots } from './type'
 import { ColorPicker } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlColorPicker', inheritAttrs: false })
@@ -21,14 +21,14 @@ const props = withDefaults(defineProps<Props>(), {
   destroyOnHidden: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () =>
-  h(ColorPicker, mergeProps(attrs, props, { ref: setRef }) as ColorPickerProps, slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <ColorPicker :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </ColorPicker>
 </template>

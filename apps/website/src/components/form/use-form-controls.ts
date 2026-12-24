@@ -1,5 +1,6 @@
 import type { FormItemProps, FormProps } from 'antdv-next'
 import type { PropType, Ref, VNode } from 'vue'
+import type { GridItemProps } from '../grid-item/type'
 import type { ComponentConfig, FormItemProps as GlFormItemProps } from './type'
 import { cloneVNode, defineComponent, isVNode, mergeProps } from 'vue'
 import { components } from './components'
@@ -17,6 +18,22 @@ function isComponentConfig(component: GlFormItemProps['component']): component i
 }
 
 export const useFormControls = (model: Ref<FormProps['model']>) => {
+  function getFormItemProps({
+    component: _component,
+    gridItem: _gridItem,
+    ...item
+  }: GlFormItemProps): FormItemProps {
+    return item
+  }
+
+  function getGridItemProps(
+    item: GridItemProps | undefined,
+    getItemProps: (item: GridItemProps) => GridItemProps,
+  ) {
+    const layout = getItemProps(item ?? {})
+    return { ...layout, ...item, hidden: layout.hidden || item?.hidden }
+  }
+
   function getItemControlProps(item: GlFormItemProps) {
     const component = item.component
     const config = isComponentConfig(component) ? component : undefined
@@ -55,7 +72,13 @@ export const useFormControls = (model: Ref<FormProps['model']>) => {
     },
   })
 
-  return { isComponentConfig, getItemControlProps, FormControlRenderer }
+  return {
+    isComponentConfig,
+    getItemControlProps,
+    getFormItemProps,
+    getGridItemProps,
+    FormControlRenderer,
+  }
 }
 
 export function createControlBindingProps({

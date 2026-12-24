@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CheckboxExpose, CheckboxProps, CheckboxSlots } from './type'
 import { Checkbox } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlCheckbox', inheritAttrs: false })
@@ -22,13 +22,14 @@ const props = withDefaults(defineProps<Props>(), {
   indeterminate: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(Checkbox, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <Checkbox :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots as any" #[name]="scope">
+      <slot :name="name as keyof typeof slots" v-bind="scope as any" />
+    </template>
+  </Checkbox>
 </template>

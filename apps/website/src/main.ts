@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import App from './app.vue'
-import './style.css'
+import './styles/index.css'
 
 const app = createApp(App)
 

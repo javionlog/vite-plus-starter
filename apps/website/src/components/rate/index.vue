@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RateExpose, RateProps, RateSlots } from './type'
 import { Rate } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlRate', inheritAttrs: false })
@@ -19,13 +19,14 @@ const props = withDefaults(defineProps<Props>(), {
   character: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(Rate, mergeProps(attrs, props, { ref: setRef }), slots)
 </script>
 
 <template>
-  <InnerControl />
+  <Rate :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </Rate>
 </template>

@@ -11,6 +11,8 @@
 - antdv-next 1.8.5 FormItem preserve 默认为 false；卸载或 SSR 清理时可能直接删除传入 model 的字段。
 - Vue SFC 包装上游可选 Boolean props 时需显式 default: undefined，避免未传值被转换为 false 覆盖上游默认值。
 - Vue SFC 的 `/* @vue-ignore */` 会跳过被忽略类型中的运行时 props，包括包装组件自定义的字段。
+- Vue wrapper using a zero-prop InnerControl can miss dynamically added slots on updates; explicitly forward dynamic slots to the upstream component.
+- Vue 组件实例不能依赖 Object.keys 枚举；生产环境键可能为空，ref 转发应按需读取属性。
 
 ## 工作方式反馈
 

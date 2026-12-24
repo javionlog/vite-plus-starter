@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TreeSelectExpose, TreeSelectProps, TreeSelectSlots } from './type'
 import { TreeSelect } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlTreeSelect', inheritAttrs: false })
@@ -12,13 +12,14 @@ type Expose = TreeSelectExpose
 
 const props = withDefaults(defineProps<Props>(), {})
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(TreeSelect, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <TreeSelect :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </TreeSelect>
 </template>

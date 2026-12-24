@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { InputPasswordExpose, InputPasswordProps, InputPasswordSlots } from './type'
 import { InputPassword } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlInputPassword', inheritAttrs: false })
@@ -27,13 +27,14 @@ const props = withDefaults(defineProps<Props>(), {
   changeOnComposing: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(InputPassword, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <InputPassword :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </InputPassword>
 </template>

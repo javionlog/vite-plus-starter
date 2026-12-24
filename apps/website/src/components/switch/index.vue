@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SwitchExpose, SwitchProps, SwitchSlots } from './type'
 import { Switch } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlSwitch', inheritAttrs: false })
@@ -24,13 +24,14 @@ const props = withDefaults(defineProps<Props>(), {
   unCheckedChildren: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(Switch, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <Switch :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots as any" #[name]="scope">
+      <slot :name="name as keyof typeof slots" v-bind="scope as any" />
+    </template>
+  </Switch>
 </template>

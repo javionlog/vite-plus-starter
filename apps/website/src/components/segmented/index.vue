@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SegmentedExpose, SegmentedProps, SegmentedSlots } from './type'
 import { Segmented } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlSegmented', inheritAttrs: false })
@@ -16,18 +16,14 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () =>
-  h(
-    Segmented,
-    { ...mergeProps(attrs, props, { ref: setRef }), options: props.options },
-    slots as any,
-  )
 </script>
 
 <template>
-  <InnerControl />
+  <Segmented :ref="setRef" v-bind="{ ...mergeProps($attrs, props), options: props.options }">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </Segmented>
 </template>

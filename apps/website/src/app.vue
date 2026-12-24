@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import type { TabsProps, TabsSlots } from 'antdv-next'
-import type { FormItemProps } from '@/components/form/type'
+import type { FormItemProps, FormExpose } from '@/components'
 import { UserOutlined } from '@antdv-next/icons'
 import { ref, useTemplateRef, onMounted } from 'vue'
 
@@ -35,16 +35,46 @@ const Tabs = (
   </GlTabs>
 )
 
+const formRef = useTemplateRef<FormExpose>('form')
+
+formRef.value?.clearValidate()
+
 const formModel = ref({
   name: 'Alice',
+  gender: '',
   age: '18',
+  height: '',
+  weight: '',
+  city: '',
+  hobby: '',
 })
 
 const formItems: FormItemProps<typeof formModel.value>[] = [
   {
     name: 'name',
     label: '姓名',
+    required: true,
     component: 'input',
+  },
+  {
+    name: 'gender',
+    label: '性别',
+    component: {
+      is: 'select',
+      props: {
+        allowClear: true,
+        options: [
+          {
+            label: '男',
+            value: 'male',
+          },
+          {
+            label: '女',
+            value: 'female',
+          },
+        ],
+      },
+    },
   },
   {
     name: 'age',
@@ -66,6 +96,45 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
       },
     },
   },
+  {
+    name: 'height',
+    label: '身高',
+    component: 'input',
+  },
+  {
+    name: 'weight',
+    label: '体重',
+    component: 'input',
+  },
+  {
+    name: 'city',
+    label: '城市',
+    component: {
+      is: 'select',
+      props: {
+        allowClear: true,
+        options: [
+          {
+            label: '北京',
+            value: 'Beijing',
+          },
+          {
+            label: '上海',
+            value: 'Shanghai',
+          },
+          {
+            label: '广州',
+            value: 'Guangzhou',
+          },
+        ],
+      },
+    },
+  },
+  {
+    name: 'hobby',
+    label: '爱好',
+    component: 'input',
+  },
 ]
 
 onMounted(() => {
@@ -85,7 +154,7 @@ onMounted(() => {
         </GlInput>
         <component :is="Tabs" />
         <div class="mt-5">表单：{{ formModel }}</div>
-        <GlForm v-model="formModel" :items="formItems"></GlForm>
+        <GlSearch ref="form" v-model="formModel" :items="formItems" :label-col="{ span: 8 }" />
       </AApp>
     </AConfigProvider>
   </AStyleProvider>

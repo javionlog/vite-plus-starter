@@ -28,6 +28,54 @@ describe('GlForm', () => {
     expect(html).toContain('ant-form-item-required')
   })
 
+  test('renders all form items in a configurable grid by default', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlForm, {
+            grid: { columns: 2, gap: [8, 12], alignItems: 'start' },
+            items: [
+              { label: 'First', gridItem: { column: { span: 1, offset: 1 } } },
+              { label: 'Second' },
+              { label: 'Third' },
+            ],
+          }),
+      }),
+    )
+
+    expect(html).toContain('gl-grid')
+    expect(html).toContain('gl-form-grid')
+    expect(html).toContain('grid-template-columns:repeat(2, 1fr)')
+    expect(html).toContain('gap:8px 12px')
+    expect(html).toContain('align-items:start')
+    expect(html).toContain('grid-column:span 2')
+    expect(html).toContain('margin-left:calc((100% + 12px) / 2 * 1)')
+    expect(html).toContain('Third')
+    expect(html).not.toContain('display:none')
+    expect(html).not.toContain('griditem=')
+    expect(html).not.toContain(' grid=')
+  })
+
+  test('applies collapsed and explicit grid item props', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlForm, {
+            grid: { columns: 2, collapsed: true },
+            items: [
+              { label: 'First', gridItem: { gridColumn: 'span 2', marginLeft: '5px' } },
+              { label: 'Second', gridItem: { hidden: true } },
+              { label: 'Third', gridItem: { hidden: false } },
+            ],
+          }),
+      }),
+    )
+
+    expect(html).toContain('grid-column:span 2;margin-left:5px')
+    expect(html.match(/display:none/g)).toHaveLength(2)
+    expect(html).toContain('Third')
+  })
+
   test('renders the v-model value', async () => {
     const html = await renderToString(
       createSSRApp({

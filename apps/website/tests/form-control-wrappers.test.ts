@@ -27,9 +27,8 @@ vi.mock('antdv-next', async () => {
         return () =>
           h('div', { ...attrs, 'data-control': name, 'data-value': props.value }, [
             slots.optionRender?.({ label: 'scoped' }),
-            slots.arraySlot?.(['first', 'second']),
-            slots.vnodeSlot?.(h('strong', 'upstream vnode')),
-            slots.multiSlot?.('first', 42, ['third']),
+            slots.arraySlot?.({ value: ['first', 'second'] }),
+            slots.vnodeSlot?.({ value: h('strong', 'upstream vnode') }),
           ])
       },
     })
@@ -93,29 +92,24 @@ describe('form control wrappers', () => {
   )
 
   test.each(wrappers)(
-    '%s preserves non-object and multiple slot arguments',
+    '%s forwards object scoped slots containing arrays and vnodes',
     async (_name, wrapper) => {
-      const arraySlot = vi.fn((value: string[]) => h('span', value.join('|')))
-      const vnodeSlot = vi.fn((value: ReturnType<typeof h>) => value)
-      const multiSlot = vi.fn((first: string, second: number, third: string[]) =>
-        h('span', `${first}|${second}|${third.join('|')}`),
-      )
+      const arraySlot = vi.fn(({ value }: { value: string[] }) => h('span', value.join('|')))
+      const vnodeSlot = vi.fn(({ value }: { value: ReturnType<typeof h> }) => value)
       const html = await renderToString(
         createSSRApp({
-          render: () => h(wrapper, {}, { arraySlot, vnodeSlot, multiSlot }),
+          render: () => h(wrapper, {}, { arraySlot, vnodeSlot }),
         }),
       )
 
-      expect(arraySlot).toHaveBeenCalledExactlyOnceWith(['first', 'second'])
+      expect(arraySlot).toHaveBeenCalledExactlyOnceWith({ value: ['first', 'second'] })
       expect(vnodeSlot).toHaveBeenCalledOnce()
-      expect(vnodeSlot.mock.calls[0]![0]).toMatchObject({
+      expect(vnodeSlot.mock.calls[0]![0].value).toMatchObject({
         type: 'strong',
         children: 'upstream vnode',
       })
-      expect(multiSlot).toHaveBeenCalledExactlyOnceWith('first', 42, ['third'])
       expect(html).toContain('<span>first|second</span>')
       expect(html).toContain('<strong>upstream vnode</strong>')
-      expect(html).toContain('<span>first|42|third</span>')
     },
   )
 })

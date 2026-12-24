@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TextAreaExpose, TextAreaProps, TextAreaSlots } from './type'
 import { TextArea } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlTextArea', inheritAttrs: false })
@@ -12,13 +12,14 @@ type Expose = TextAreaExpose
 
 const props = withDefaults(defineProps<Props>(), {})
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(TextArea, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <TextArea :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope = {}">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </TextArea>
 </template>

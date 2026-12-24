@@ -23,7 +23,6 @@ vi.mock('antdv-next', async () => {
         return () =>
           h('div', { ...attrs, 'data-value': props.value, 'data-picker': name }, [
             slots.cellRender?.({ current: 'current', info: 'info' }),
-            slots.renderExtraFooter?.('month'),
           ])
       },
     })
@@ -50,8 +49,9 @@ describe('picker wrappers', () => {
     ['TimePicker', GlTimePicker],
     ['TimeRangePicker', GlTimeRangePicker],
   ])('%s forwards attrs, scoped slots and events', async (name, component) => {
-    const cellRender = vi.fn(() => [])
-    const renderExtraFooter = vi.fn(() => [])
+    const cellRender = vi.fn(({ current, info }: { current: string; info: string }) =>
+      h('span', `${current}-${info}`),
+    )
     const onUpdate = vi.fn()
     const html = await renderToString(
       createSSRApp({
@@ -59,7 +59,7 @@ describe('picker wrappers', () => {
           h(
             component,
             { value: 'initial', 'data-test': 'forwarded', 'onUpdate:value': onUpdate },
-            { cellRender, renderExtraFooter },
+            { cellRender },
           ),
       }),
     )
@@ -67,8 +67,8 @@ describe('picker wrappers', () => {
     expect(html).toContain(`data-picker="${name}"`)
     expect(html).toContain('data-value="initial"')
     expect(html).toContain('data-test="forwarded"')
-    expect(cellRender).toHaveBeenCalledWith({ current: 'current', info: 'info' })
-    expect(renderExtraFooter).toHaveBeenCalledWith('month')
+    expect(html).toContain('<span>current-info</span>')
+    expect(cellRender).toHaveBeenCalledExactlyOnceWith({ current: 'current', info: 'info' })
     expect(onUpdate).toHaveBeenCalledOnce()
     expect(onUpdate).toHaveBeenCalledWith('updated')
   })

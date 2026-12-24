@@ -1,4 +1,4 @@
-import type { Component, Slots } from 'vue'
+import type { Component } from 'vue'
 import * as antd from 'antdv-next'
 import { describe, expect, test, vi } from 'vite-plus/test'
 import { createSSRApp, defineComponent, h } from 'vue'
@@ -67,7 +67,7 @@ describe('form control wrappers', () => {
     expect(html).toContain('Alpha-0')
   })
 
-  test('passes raw slots and their arguments to each upstream control', async () => {
+  test('forwards object scoped slots from each upstream control', async () => {
     const wrappers = [
       [GlCheckbox, antd.Checkbox],
       [GlCheckboxGroup, antd.CheckboxGroup],
@@ -84,33 +84,31 @@ describe('form control wrappers', () => {
     ] as const
     const node = h('strong', 'node')
     const array = ['a', 'b']
-    const args = ['text', array, node, 42, false]
-    const slot = vi.fn((..._args: unknown[]) => [])
+    const scope = { text: 'text', array, node, count: 42, checked: false }
+    const slot = vi.fn((value: typeof scope) => h('span', `${value.text}-${value.count}`))
     for (const [index, [wrapper, upstream]] of wrappers.entries()) {
       const spy = defineComponent({
         setup(_props, { slots }) {
-          return () => {
-            ;(slots as Slots & { raw: (...values: unknown[]) => unknown }).raw(...args)
-            return h('div')
-          }
+          return () => h('div', slots.scoped?.(scope))
         },
       })
       const app = createSSRApp({
-        render: () => h(wrapper, wrapper === GlSegmented ? { options: [] } : {}, { raw: slot }),
+        render: () => h(wrapper, wrapper === GlSegmented ? { options: [] } : {}, { scoped: slot }),
       })
       const component = upstream as unknown as { setup: typeof spy.setup }
       const original = component.setup
       try {
         component.setup = spy.setup
-        await renderToString(app)
+        const html = await renderToString(app)
+        expect(html).toContain('<span>text-42</span>')
       } finally {
         component.setup = original
       }
       expect(slot).toHaveBeenCalledTimes(index + 1)
-      expect(slot).toHaveBeenLastCalledWith(...args)
+      expect(slot).toHaveBeenLastCalledWith(scope)
       const received = slot.mock.lastCall!
-      expect(received[1]).toBe(array)
-      expect(received[2]).toBe(node)
+      expect(received[0].array).toBe(array)
+      expect(received[0].node).toBe(node)
     }
   })
 

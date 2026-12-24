@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { UploadDraggerExpose, UploadDraggerProps, UploadDraggerSlots } from './type'
 import { UploadDragger } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlUploadDragger', inheritAttrs: false })
@@ -23,13 +23,14 @@ const props = withDefaults(defineProps<Props>(), {
   pastable: undefined,
 })
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(UploadDragger, mergeProps(attrs, props, { ref: setRef }), slots as any)
 </script>
 
 <template>
-  <InnerControl />
+  <UploadDragger :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </UploadDragger>
 </template>

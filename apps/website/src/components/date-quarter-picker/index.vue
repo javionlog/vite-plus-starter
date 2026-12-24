@@ -5,7 +5,7 @@ import type {
   DateQuarterPickerSlots,
 } from './type'
 import { DateQuarterPicker } from 'antdv-next'
-import { h, mergeProps, useAttrs } from 'vue'
+import { mergeProps } from 'vue'
 import { forwardRef } from '@/utils'
 
 defineOptions({ name: 'GlDateQuarterPicker', inheritAttrs: false })
@@ -16,13 +16,14 @@ type Expose = DateQuarterPickerExpose
 
 const props = withDefaults(defineProps<Props>(), {})
 const slots = defineSlots<Slots>()
-const attrs = useAttrs()
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
-
-const InnerControl = () => h(DateQuarterPicker, mergeProps(attrs, props, { ref: setRef }), slots)
 </script>
 
 <template>
-  <InnerControl />
+  <DateQuarterPicker :ref="setRef" v-bind="mergeProps($attrs, props)">
+    <template v-for="(_, name) in slots" #[name]="scope">
+      <slot :name="name" v-bind="scope as any" />
+    </template>
+  </DateQuarterPicker>
 </template>

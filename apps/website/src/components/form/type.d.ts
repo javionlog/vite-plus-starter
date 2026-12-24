@@ -4,6 +4,8 @@ import type {
   FormProps as AntFormProps,
 } from 'antdv-next'
 import type { Component, VNode } from 'vue'
+import type { GridItemProps } from '../grid-item/type'
+import type { GridProps } from '../grid/type'
 import type { components } from './components'
 
 type FormComponent = (Component & { is?: never; shapeFlag?: never }) | (() => VNode)
@@ -17,10 +19,12 @@ export type ComponentConfig = {
 
 export type FormItemProps<Values = any> = AntFormItemProps<Values> & {
   component?: keyof typeof components | ComponentConfig | FormComponent
+  gridItem?: GridItemProps
 }
 
 export type FormProps<Values = Record<string, any>> = Omit<AntFormProps<Values>, 'model'> & {
   items?: FormItemProps<Values>[]
+  grid?: GridProps
 }
 
 export type FormExpose<Values = any> = FormInstance<Values>
