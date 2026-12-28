@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { FormProps as AntFormProps } from 'antdv-next'
 import type { FormExpose, FormProps } from './type'
-import { computed, mergeProps } from 'vue'
+import { computed, mergeProps, toRef } from 'vue'
 import { forwardRef } from '@/utils'
 import GlGridItem from '../grid-item/index.vue'
 import GlGrid from '../grid/index.vue'
@@ -29,15 +28,15 @@ const props = withDefaults(defineProps<Props>(), {
   validateOnRuleChange: undefined,
 })
 
-const model = defineModel<AntFormProps['model']>()
 const {
   isComponentConfig,
   getItemControlProps,
   getFormItemProps,
   getGridItemProps,
+  getKeyedItems,
   ConfigControl,
   RenderControl,
-} = useFormControls(model)
+} = useFormControls(toRef(props, 'model'))
 
 const formProps = computed(() => {
   const { items: _, grid: _grid, ...rest } = props
@@ -53,8 +52,8 @@ defineExpose<Expose>(exposed)
   <AForm :ref="setRef" v-bind="mergeProps($attrs, formProps)" :model="model">
     <GlGrid v-bind="{ collapsed: false, ...grid }" v-slot="{ getItemProps }" class="gl-form-grid">
       <GlGridItem
-        v-for="(item, index) in items"
-        :key="index"
+        v-for="{ item, key } in getKeyedItems(items)"
+        :key="key"
         v-bind="getGridItemProps(item.gridItem, getItemProps)"
       >
         <AFormItem v-bind="getFormItemProps(item)">

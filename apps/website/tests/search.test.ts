@@ -4,12 +4,28 @@ import { renderToString } from 'vue/server-renderer'
 import GlSearch from '../src/components/search/index.vue'
 
 describe('GlSearch', () => {
+  test('declares model as a runtime prop', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            model: { name: 'Alice' },
+            items: [{ name: 'name', required: true }],
+          }),
+      }),
+    )
+
+    const searchButton = html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]
+    expect(searchButton).toBeDefined()
+    expect(searchButton).not.toContain('disabled')
+  })
+
   test('renders a bound search form with native submit and reset buttons', async () => {
     const html = await renderToString(
       createSSRApp({
         render: () =>
           h(GlSearch, {
-            modelValue: { name: 'Alice' },
+            model: { name: 'Alice' },
             items: [{ name: 'name', component: 'input' }],
             grid: { columns: 2 },
             actions: { search: { disabled: true }, reset: { danger: true } },
@@ -22,6 +38,7 @@ describe('GlSearch', () => {
     expect(html).toContain('grid-template-columns:repeat(2, 1fr)')
     expect(html).toContain('value="Alice"')
     expect(html).toContain('type="submit"')
+    expect(html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]).toContain('disabled')
     expect(html).toContain('type="reset"')
     expect(html).toContain('Search')
     expect(html).toContain('Reset')
@@ -42,12 +59,12 @@ describe('GlSearch', () => {
     [{ name: ['Alice'] }, false],
     [{ name: 0, active: false }, false],
     [{}, true],
-  ])('disables search based on required model values: %s', async (modelValue, disabled) => {
+  ])('disables search based on required model values: %s', async (model, disabled) => {
     const html = await renderToString(
       createSSRApp({
         render: () =>
           h(GlSearch, {
-            modelValue,
+            model,
             items: [{ name: 'name', required: true }, { name: 'other' }],
             grid: { columns: 2 },
           }),
@@ -66,10 +83,10 @@ describe('GlSearch', () => {
     [{ 'user.name': 'Alice' }, ['user.name'], false],
     [{ users: [{ name: 'Alice' }] }, ['users', 0, 'name'], false],
     [{ users: [] }, ['users', 0, 'name'], true],
-  ])('checks required field paths in %s', async (modelValue, name, disabled) => {
+  ])('checks required field paths in %s', async (model, name, disabled) => {
     const html = await renderToString(
       createSSRApp({
-        render: () => h(GlSearch, { modelValue, items: [{ name, required: true }] }),
+        render: () => h(GlSearch, { model, items: [{ name, required: true }] }),
       }),
     )
 
@@ -83,7 +100,7 @@ describe('GlSearch', () => {
       createSSRApp({
         render: () =>
           h(GlSearch, {
-            modelValue: { name: null },
+            model: { name: null },
             items: [{ name: 'name' }, { required: true }],
           }),
       }),

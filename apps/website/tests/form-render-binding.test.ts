@@ -4,6 +4,7 @@ import { renderToString } from 'vue/server-renderer'
 import GlForm from '../src/components/form/index.vue'
 import { useFormControls } from '../src/components/form/use-form-controls'
 import GlInput from '../src/components/input/index.vue'
+import GlSearch from '../src/components/search/index.vue'
 
 vi.mock('antdv-next', async importOriginal => {
   const original = await importOriginal<typeof import('antdv-next')>()
@@ -86,7 +87,7 @@ describe('rendered form control binding', () => {
     expect(model.value).toBeUndefined()
   })
 
-  test('forwards values and updates immutably while retaining the control listener', async () => {
+  test('updates the passed model in place while retaining the control listener', async () => {
     const original = { user: { name: 'Alice' }, other: { untouched: true } }
     const listener = vi.fn()
     const update = vi.fn()
@@ -94,7 +95,7 @@ describe('rendered form control binding', () => {
       createSSRApp({
         render: () =>
           h(GlForm, {
-            modelValue: original,
+            model: original,
             'onUpdate:modelValue': update,
             items: [
               {
@@ -111,9 +112,25 @@ describe('rendered form control binding', () => {
     expect(html).toContain('placeholder="Name"')
     expect(listener).toHaveBeenCalledOnce()
     expect(listener).toHaveBeenCalledWith('Bob')
-    expect(update).toHaveBeenCalledOnce()
-    expect(update).toHaveBeenCalledWith({ user: { name: 'Bob' }, other: original.other })
-    expect(update.mock.calls[0]![0].other).toBe(original.other)
-    expect(original.user.name).toBe('Alice')
+    expect(update).not.toHaveBeenCalled()
+    expect(original.user.name).toBe('Bob')
+  })
+
+  test('updates the model passed through GlSearch', async () => {
+    const model = { name: 'Alice' }
+    const update = vi.fn()
+    await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            model,
+            'onUpdate:modelValue': update,
+            items: [{ name: 'name', preserve: true, component: 'input' }],
+          }),
+      }),
+    )
+
+    expect(model.name).toBe('Bob')
+    expect(update).not.toHaveBeenCalled()
   })
 })

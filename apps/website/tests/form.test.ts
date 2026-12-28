@@ -20,7 +20,7 @@ describe('GlForm', () => {
     const items = [{ name: 'name', label: 'Name', required: true }]
     const html = await renderToString(
       createSSRApp({
-        render: () => h(GlForm, { modelValue: model, items }),
+        render: () => h(GlForm, { model, items }),
       }),
     )
 
@@ -76,11 +76,11 @@ describe('GlForm', () => {
     expect(html).toContain('Third')
   })
 
-  test('renders the v-model value', async () => {
+  test('renders the model value', async () => {
     const html = await renderToString(
       createSSRApp({
         render: () =>
-          h(GlForm, { modelValue: { name: 'Bob' }, items: [{ name: 'name', component: 'input' }] }),
+          h(GlForm, { model: { name: 'Bob' }, items: [{ name: 'name', component: 'input' }] }),
       }),
     )
 
@@ -125,7 +125,7 @@ describe('GlForm', () => {
       createSSRApp({
         render: () =>
           h(GlForm, {
-            modelValue: { user: { name: 'Alice' }, enabled: true },
+            model: { user: { name: 'Alice' }, enabled: true },
             items: [
               { name: 'user.name', component: 'input' },
               { name: 'enabled', component: 'checkbox' },
@@ -144,7 +144,7 @@ describe('GlForm', () => {
       createSSRApp({
         render: () =>
           h(GlForm, {
-            modelValue: original,
+            model: original,
             items: [
               {
                 name: 'user.name',
@@ -165,7 +165,7 @@ describe('GlForm', () => {
       createSSRApp({
         render: () =>
           h(GlForm, {
-            modelValue: { enabled: true },
+            model: { enabled: true },
             items: [{ name: 'enabled', component: () => h(components.checkbox) }],
           }),
       }),
@@ -204,7 +204,7 @@ describe('GlForm', () => {
                 },
               },
             ],
-            modelValue: { name: 'Alice' },
+            model: { name: 'Alice' },
           }),
       }),
     )

@@ -23,7 +23,7 @@ describe('search picker slots', () => {
       createSSRApp({
         render: () =>
           h(GlSearch, {
-            modelValue: { birthday: '' },
+            model: { birthday: '' },
             items: [
               {
                 name: 'birthday',

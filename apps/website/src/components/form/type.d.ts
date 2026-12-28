@@ -94,7 +94,9 @@ export type FormItemProps<Values = any> = AntFormItemProps<Values> & {
   gridItem?: GridItemProps
 }
 
-export type FormProps<Values = Record<string, any>> = Omit<AntFormProps<Values>, 'model'> & {
+export type FormProps<Values = Record<string, any>> = AntFormProps<Values> & {
+  /** Model fields are updated in place; use a deeply reactive object for interactive forms. */
+  model?: AntFormProps<Values>['model']
   items?: FormItemProps<Values>[]
   grid?: GridProps
 }

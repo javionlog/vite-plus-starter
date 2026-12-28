@@ -23,6 +23,7 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
   {
     name: 'gender',
     label: '性别',
+    required: true,
     component: {
       is: 'select',
       props: {
@@ -121,7 +122,7 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
     <AConfigProvider>
       <AApp>
         <div class="my-5">表单结果：{{ formModel }}</div>
-        <GlSearch ref="form" v-model="formModel" :items="formItems" :label-col="{ span: 8 }" />
+        <GlSearch ref="form" :model="formModel" :items="formItems" :label-col="{ span: 8 }" />
       </AApp>
     </AConfigProvider>
   </AStyleProvider>

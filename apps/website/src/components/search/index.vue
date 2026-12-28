@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { FormProps as AntFormProps } from 'antdv-next'
 import type { ScreenSizeKey } from '@/constants'
 import type { SearchExpose, SearchProps } from './type'
 import { DownOutlined, ReloadOutlined, SearchOutlined, UpOutlined } from '@antdv-next/icons'
@@ -28,7 +27,6 @@ const props = withDefaults(defineProps<Props>(), {
   validateOnRuleChange: undefined,
 })
 
-const model = defineModel<AntFormProps['model']>()
 const attrs = useAttrs()
 const container = useTemplateRef<HTMLElement>('container')
 const { breakpoint } = useScreen(container)
@@ -66,33 +64,41 @@ const formProps = computed(() => {
   return rest
 })
 
-const searchProps = computed(() => {
-  return {
-    ...props.actions?.search,
-    disabled: props.items.some(item => {
-      if (!item.required || item.name === null || item.name === undefined) return false
-      const path = Array.isArray(item.name)
-        ? item.name
-        : typeof item.name === 'string'
-          ? item.name.split('.')
-          : [item.name]
-      if (!path.length) return false
-      const value = path.reduce<unknown>(
-        (parent, key) =>
-          parent !== null && typeof parent === 'object'
-            ? (parent as Record<string | number, unknown>)[key]
-            : undefined,
-        model.value,
-      )
-      return (
-        value === null ||
-        value === undefined ||
-        (typeof value === 'string' && value.trim() === '') ||
-        (Array.isArray(value) && value.length === 0)
-      )
-    }),
-  }
-})
+const formGrid = computed(() => ({
+  ...props.grid,
+  collapsed: collapsed.value,
+  columns: column.value,
+}))
+
+const missingRequired = computed(() =>
+  props.items.some(item => {
+    if (!item.required || item.name === null || item.name === undefined) return false
+    const path = Array.isArray(item.name)
+      ? item.name
+      : typeof item.name === 'string'
+        ? item.name.split('.')
+        : [item.name]
+    if (!path.length) return false
+    const value = path.reduce<unknown>(
+      (parent, key) =>
+        parent !== null && typeof parent === 'object'
+          ? (parent as Record<string | number, unknown>)[key]
+          : undefined,
+      props.model,
+    )
+    return (
+      value === null ||
+      value === undefined ||
+      (typeof value === 'string' && value.trim() === '') ||
+      (Array.isArray(value) && value.length === 0)
+    )
+  }),
+)
+
+const searchProps = computed(() => ({
+  ...props.actions?.search,
+  disabled: props.actions?.search?.disabled || missingRequired.value,
+}))
 
 const getFormAttrs = () => {
   const { class: _class, style: _style, ...rest } = attrs
@@ -105,9 +111,8 @@ const getFormAttrs = () => {
     <div ref="container">
       <GlForm
         :ref="setRef"
-        v-model="model"
         v-bind="{ ...getFormAttrs(), ...formProps }"
-        :grid="{ ...grid, collapsed, columns: column }"
+        :grid="formGrid"
         class="gl-search-form"
       >
         <component

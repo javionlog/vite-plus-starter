@@ -17,7 +17,40 @@ function isComponentConfig(component: GlFormItemProps['component']): component i
   )
 }
 
-export const useFormControls = (model: Ref<FormProps['model']>) => {
+export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
+  const generatedKeys = new WeakMap<object, number>()
+  let generatedKey = 0
+
+  function getKeyedItems(items: GlFormItemProps[] | undefined) {
+    if (!items?.length) return []
+    const names = items.map(item => {
+      if (item.name === null || item.name === undefined) return undefined
+      const path = Array.isArray(item.name)
+        ? item.name
+        : typeof item.name === 'string'
+          ? item.name.split('.')
+          : [item.name]
+      return JSON.stringify(path)
+    })
+    const usedNames = new Set<string>()
+    return items.map((item, index) => {
+      const name = names[index]
+      let key: string
+      if (name !== undefined && !usedNames.has(name)) {
+        key = `name:${name}`
+        usedNames.add(name)
+      } else {
+        let generated = generatedKeys.get(item)
+        if (generated === undefined) {
+          generated = generatedKey++
+          generatedKeys.set(item, generated)
+        }
+        key = `generated:${generated}`
+      }
+      return { item, key }
+    })
+  }
+
   function getFormItemProps({
     component: _component,
     gridItem: _gridItem,
@@ -85,7 +118,7 @@ export const useFormControls = (model: Ref<FormProps['model']>) => {
           field: props.item.name,
           component: name,
         })
-        return cloneVNode(cloneVNode(vnode, attrs), binding)
+        return cloneVNode(vnode, mergeProps(attrs, binding))
       }
     },
   })
@@ -95,6 +128,7 @@ export const useFormControls = (model: Ref<FormProps['model']>) => {
     getItemControlProps,
     getFormItemProps,
     getGridItemProps,
+    getKeyedItems,
     ConfigControl,
     RenderControl,
   }
@@ -106,13 +140,13 @@ export function createControlBindingProps({
   component,
   props,
 }: {
-  model: Ref<FormProps['model']>
+  model: Readonly<Ref<FormProps['model']>>
   field: FormItemProps['name']
   component: string | undefined
   props?: Record<string, unknown>
 }) {
   const path = Array.isArray(field)
-    ? field
+    ? [...field]
     : typeof field === 'string'
       ? field.split('.')
       : field === null || field === undefined
@@ -143,35 +177,18 @@ export function createControlBindingProps({
     [`onUpdate:${valueProp}`]: (nextValue: unknown) => {
       const activeModel = model.value
       if (!activeModel) return
-      model.value = updateModelAtPath(activeModel, path, nextValue)
+      let parent: Record<string | number, any> = activeModel
+      for (let index = 0; index < path.length - 1; index++) {
+        const key = path[index]!
+        const value = parent[key]
+        if (value === null || typeof value !== 'object') {
+          parent[key] = typeof path[index + 1] === 'number' ? [] : {}
+        }
+        parent = parent[key]
+      }
+      parent[path[path.length - 1]!] = nextValue
     },
   })
-}
-
-// The model and intermediate path values are expected to be plain objects or arrays.
-function updateModelAtPath(
-  model: NonNullable<FormProps['model']>,
-  path: (string | number)[],
-  nextValue: unknown,
-) {
-  const nextModel = Array.isArray(model) ? [...model] : { ...model }
-  let source: Record<string | number, any> = model
-  let parent: Record<string | number, any> = nextModel
-  for (let index = 0; index < path.length - 1; index++) {
-    const key = path[index]!
-    const value = source?.[key]
-    parent[key] = Array.isArray(value)
-      ? [...value]
-      : value !== null && value !== undefined && typeof value === 'object'
-        ? { ...value }
-        : typeof path[index + 1] === 'number'
-          ? []
-          : {}
-    parent = parent[key]
-    source = value
-  }
-  parent[path[path.length - 1]!] = nextValue
-  return nextModel
 }
 
 const controlValueProps: Record<string, string> = {
