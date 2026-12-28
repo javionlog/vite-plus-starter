@@ -52,7 +52,7 @@ export const useAutoHeight = (target: Target, options: ExtendOptions = {}) => {
   })
 
   onActivated(() => {
-    nextTick(updateHeight)
+    void nextTick(updateHeight)
   })
 
   onUnmounted(() => {

@@ -12,6 +12,7 @@ const formModel = ref({
   weight: '',
   city: '',
   hobby: '',
+  birthday: '',
 })
 
 const formItems: FormItemProps<typeof formModel.value>[] = [
@@ -99,6 +100,11 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
     name: 'hobby',
     label: '爱好',
     component: 'input',
+  },
+  {
+    name: 'birthday',
+    label: '生日',
+    component: { is: 'datePicker', props: {}, slots: { renderExtraFooter: mode => mode } },
   },
 ]
 </script>

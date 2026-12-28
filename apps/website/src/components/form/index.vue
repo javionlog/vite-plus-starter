@@ -75,7 +75,7 @@ defineExpose<Expose>(exposed)
   </AForm>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .gl-form-grid {
   flex: 1 1 100%;
   min-width: 0;
@@ -83,5 +83,9 @@ defineExpose<Expose>(exposed)
 
 :deep(.ant-form-item-control) {
   max-width: 100%;
+
+  .ant-picker {
+    width: 100%;
+  }
 }
 </style>
