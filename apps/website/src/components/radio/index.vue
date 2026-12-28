@@ -1,34 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { RadioExpose, RadioProps, RadioSlots } from './type'
 import { Radio } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlRadio', inheritAttrs: false })
+const GlRadio = defineComponent(
+  (_props: RadioProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<RadioExpose>()
+    expose(exposed)
+    return () => h(Radio, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlRadio',
+    inheritAttrs: false,
+    slots: Object as SlotsType<RadioSlots>,
+  },
+)
 
-type Props = RadioProps
-type Slots = RadioSlots
-type Expose = RadioExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  defaultChecked: undefined,
-  checked: undefined,
-  checkedValue: undefined,
-  unCheckedValue: undefined,
-  disabled: undefined,
-  autoFocus: undefined,
-  skipGroup: undefined,
-  required: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlRadio as typeof GlRadio & {
+  new (): InstanceType<typeof GlRadio> & RadioExpose
+}
 </script>
-
-<template>
-  <Radio :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots as any" #[name]="scope">
-      <slot :name="name as keyof typeof slots" v-bind="scope as any" />
-    </template>
-  </Radio>
-</template>

@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { TimeRangePickerExpose, TimeRangePickerProps, TimeRangePickerSlots } from './type'
 import { TimeRangePicker } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlTimeRangePicker', inheritAttrs: false })
+const GlTimeRangePicker = defineComponent(
+  (_props: TimeRangePickerProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<TimeRangePickerExpose>()
+    expose(exposed)
+    return () => h(TimeRangePicker, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlTimeRangePicker',
+    inheritAttrs: false,
+    slots: Object as SlotsType<TimeRangePickerSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ TimeRangePickerProps
-type Slots = TimeRangePickerSlots
-type Expose = TimeRangePickerExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlTimeRangePicker as typeof GlTimeRangePicker & {
+  new (): InstanceType<typeof GlTimeRangePicker> & TimeRangePickerExpose
+}
 </script>
-
-<template>
-  <TimeRangePicker :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </TimeRangePicker>
-</template>

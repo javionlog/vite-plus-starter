@@ -13,6 +13,7 @@
 - Vue SFC 的 `/* @vue-ignore */` 会跳过被忽略类型中的运行时 props，包括包装组件自定义的字段。
 - Vue wrapper using a zero-prop InnerControl can miss dynamically added slots on updates; explicitly forward dynamic slots to the upstream component.
 - Vue 组件实例不能依赖 Object.keys 枚举；生产环境键可能为空，ref 转发应按需读取属性。
+- Vue SFC script setup 模板插槽作用域只接收首个参数；需在包装组件自身渲染函数直接透传 slots。
 
 ## 工作方式反馈
 

@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { InputOTPExpose, InputOTPProps, InputOTPSlots } from './type'
 import { InputOTP } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlInputOTP', inheritAttrs: false })
+const GlInputOTP = defineComponent(
+  (_props: InputOTPProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<InputOTPExpose>()
+    expose(exposed)
+    return () => h(InputOTP, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlInputOTP',
+    inheritAttrs: false,
+    slots: Object as SlotsType<InputOTPSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ InputOTPProps
-type Slots = InputOTPSlots
-type Expose = InputOTPExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlInputOTP as typeof GlInputOTP & {
+  new (): InstanceType<typeof GlInputOTP> & InputOTPExpose
+}
 </script>
-
-<template>
-  <InputOTP :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </InputOTP>
-</template>

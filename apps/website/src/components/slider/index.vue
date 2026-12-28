@@ -1,35 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { SliderExpose, SliderProps, SliderSlots } from './type'
 import { Slider } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlSlider', inheritAttrs: false })
+const GlSlider = defineComponent(
+  (_props: SliderProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<SliderExpose>()
+    expose(exposed)
+    return () => h(Slider, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlSlider',
+    inheritAttrs: false,
+    slots: Object as SlotsType<SliderSlots>,
+  },
+)
 
-type Props = SliderProps
-type Slots = SliderSlots
-type Expose = SliderExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  reverse: undefined,
-  dots: undefined,
-  included: undefined,
-  disabled: undefined,
-  keyboard: undefined,
-  vertical: undefined,
-  autoFocus: undefined,
-  ariaRequired: undefined,
-  range: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlSlider as typeof GlSlider & {
+  new (): InstanceType<typeof GlSlider> & SliderExpose
+}
 </script>
-
-<template>
-  <Slider :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </Slider>
-</template>

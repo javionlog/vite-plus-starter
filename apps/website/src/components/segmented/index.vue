@@ -1,29 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { SegmentedExpose, SegmentedProps, SegmentedSlots } from './type'
 import { Segmented } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlSegmented', inheritAttrs: false })
+const GlSegmented = defineComponent(
+  (_props: SegmentedProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<SegmentedExpose>()
+    expose(exposed)
+    return () => h(Segmented, { ...attrs, ref: setRef } as unknown as SegmentedProps, slots)
+  },
+  {
+    name: 'GlSegmented',
+    inheritAttrs: false,
+    slots: Object as SlotsType<SegmentedSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ SegmentedProps
-type Slots = SegmentedSlots
-type Expose = SegmentedExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  block: undefined,
-  vertical: undefined,
-  disabled: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlSegmented as typeof GlSegmented & {
+  new (): InstanceType<typeof GlSegmented> & SegmentedExpose
+}
 </script>
-
-<template>
-  <Segmented :ref="setRef" v-bind="{ ...mergeProps($attrs, props), options: props.options }">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </Segmented>
-</template>

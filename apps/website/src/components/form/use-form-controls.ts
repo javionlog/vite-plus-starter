@@ -1,8 +1,8 @@
 import type { FormItemProps, FormProps } from 'antdv-next'
-import type { PropType, Ref, VNode } from 'vue'
+import type { Component, PropType, Ref, VNode } from 'vue'
 import type { GridItemProps } from '../grid-item/type'
 import type { ComponentConfig, FormItemProps as GlFormItemProps } from './type'
-import { cloneVNode, defineComponent, isVNode, mergeProps } from 'vue'
+import { cloneVNode, defineComponent, h, isVNode, mergeProps } from 'vue'
 import { components } from './components'
 
 function isComponentConfig(component: GlFormItemProps['component']): component is ComponentConfig {
@@ -46,7 +46,25 @@ export const useFormControls = (model: Ref<FormProps['model']>) => {
     })
   }
 
-  const FormControlRenderer = defineComponent({
+  const ConfigControl = defineComponent({
+    inheritAttrs: false,
+    props: {
+      item: { type: Object as PropType<GlFormItemProps>, required: true },
+    },
+    setup(props, { attrs }) {
+      return () => {
+        const config = props.item.component
+        if (!isComponentConfig(config)) return null
+        return h(
+          components[config.is] as Component,
+          mergeProps(attrs, getItemControlProps(props.item)),
+          config.slots,
+        )
+      }
+    },
+  })
+
+  const RenderControl = defineComponent({
     inheritAttrs: false,
     props: {
       item: { type: Object as PropType<GlFormItemProps>, required: true },
@@ -77,7 +95,8 @@ export const useFormControls = (model: Ref<FormProps['model']>) => {
     getItemControlProps,
     getFormItemProps,
     getGridItemProps,
-    FormControlRenderer,
+    ConfigControl,
+    RenderControl,
   }
 }
 
@@ -96,7 +115,7 @@ export function createControlBindingProps({
     ? field
     : typeof field === 'string'
       ? field.split('.')
-      : field == null
+      : field === null || field === undefined
         ? []
         : [field]
   const currentModel = model.value
@@ -113,7 +132,7 @@ export function createControlBindingProps({
   const valueProp = getControlValueProp(component)
   const value = path.reduce<unknown>(
     (parent, key) =>
-      parent != null && typeof parent === 'object'
+      parent !== null && parent !== undefined && typeof parent === 'object'
         ? (parent as Record<string | number, unknown>)[key]
         : undefined,
     currentModel,
@@ -143,7 +162,7 @@ function updateModelAtPath(
     const value = source?.[key]
     parent[key] = Array.isArray(value)
       ? [...value]
-      : value != null && typeof value === 'object'
+      : value !== null && value !== undefined && typeof value === 'object'
         ? { ...value }
         : typeof path[index + 1] === 'number'
           ? []

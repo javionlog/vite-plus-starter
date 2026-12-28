@@ -1,26 +1,24 @@
-<script setup lang="ts">
-import type { ButtonProps, ButtonSlots, ButtonExpose } from './type'
+<script lang="ts">
+import type { SlotsType } from 'vue'
+import type { ButtonExpose, ButtonProps, ButtonSlots } from './type'
 import { Button } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlButton', inheritAttrs: false })
+const GlButton = defineComponent(
+  (_props: ButtonProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<ButtonExpose>()
+    expose(exposed)
+    return () => h(Button, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlButton',
+    inheritAttrs: false,
+    slots: Object as SlotsType<ButtonSlots>,
+  },
+)
 
-type Props = ButtonProps
-type Slots = ButtonSlots
-type Expose = ButtonExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const forwardedSlots = slots as Record<string, (...args: any[]) => any>
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlButton as typeof GlButton & {
+  new (): InstanceType<typeof GlButton> & ButtonExpose
+}
 </script>
-
-<template>
-  <Button :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in forwardedSlots" #[name]="scope">
-      <slot :name="name as keyof Slots" v-bind="scope as any" />
-    </template>
-  </Button>
-</template>

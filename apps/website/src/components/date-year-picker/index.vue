@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { DateYearPickerExpose, DateYearPickerProps, DateYearPickerSlots } from './type'
 import { DateYearPicker } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlDateYearPicker', inheritAttrs: false })
+const GlDateYearPicker = defineComponent(
+  (_props: DateYearPickerProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<DateYearPickerExpose>()
+    expose(exposed)
+    return () => h(DateYearPicker, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlDateYearPicker',
+    inheritAttrs: false,
+    slots: Object as SlotsType<DateYearPickerSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ DateYearPickerProps
-type Slots = DateYearPickerSlots
-type Expose = DateYearPickerExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlDateYearPicker as typeof GlDateYearPicker & {
+  new (): InstanceType<typeof GlDateYearPicker> & DateYearPickerExpose
+}
 </script>
-
-<template>
-  <DateYearPicker :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </DateYearPicker>
-</template>

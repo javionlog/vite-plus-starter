@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { TimePickerExpose, TimePickerProps, TimePickerSlots } from './type'
 import { TimePicker } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlTimePicker', inheritAttrs: false })
+const GlTimePicker = defineComponent(
+  (_props: TimePickerProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<TimePickerExpose>()
+    expose(exposed)
+    return () => h(TimePicker, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlTimePicker',
+    inheritAttrs: false,
+    slots: Object as SlotsType<TimePickerSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ TimePickerProps
-type Slots = TimePickerSlots
-type Expose = TimePickerExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlTimePicker as typeof GlTimePicker & {
+  new (): InstanceType<typeof GlTimePicker> & TimePickerExpose
+}
 </script>
-
-<template>
-  <TimePicker :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </TimePicker>
-</template>

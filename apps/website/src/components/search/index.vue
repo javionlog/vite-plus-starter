@@ -44,11 +44,13 @@ const defaultColumns: Record<ScreenSizeKey, number> = {
   xl: 5,
   '2xl': 6,
 }
+
 const column = computed(() => {
   if (props.grid?.columns === undefined) return defaultColumns[breakpoint.value]
   if (typeof props.grid.columns === 'object') return props.grid.columns[breakpoint.value]
   return props.grid.columns
 })
+
 const collapseVisible = computed(() => {
   let usedColumns = 0
   for (const item of props.items) {
@@ -58,10 +60,40 @@ const collapseVisible = computed(() => {
   }
   return usedColumns > (props.grid?.maxRows ?? 1) * column.value
 })
+
 const formProps = computed(() => {
   const { actions: _actions, grid: _grid, ...rest } = props
   return rest
 })
+
+const searchProps = computed(() => {
+  return {
+    ...props.actions?.search,
+    disabled: props.items.some(item => {
+      if (!item.required || item.name === null || item.name === undefined) return false
+      const path = Array.isArray(item.name)
+        ? item.name
+        : typeof item.name === 'string'
+          ? item.name.split('.')
+          : [item.name]
+      if (!path.length) return false
+      const value = path.reduce<unknown>(
+        (parent, key) =>
+          parent !== null && typeof parent === 'object'
+            ? (parent as Record<string | number, unknown>)[key]
+            : undefined,
+        model.value,
+      )
+      return (
+        value === null ||
+        value === undefined ||
+        (typeof value === 'string' && value.trim() === '') ||
+        (Array.isArray(value) && value.length === 0)
+      )
+    }),
+  }
+})
+
 const getFormAttrs = () => {
   const { class: _class, style: _style, ...rest } = attrs
   return rest
@@ -88,15 +120,8 @@ const getFormAttrs = () => {
           "
         >
           <div class="gl-search-actions">
-            <GlButton
-              html-type="submit"
-              type="primary"
-              aria-label="Search"
-              v-bind="actions?.search"
-            >
-              <template v-if="column === 1 && !actions?.search?.icon" #icon
-                ><SearchOutlined
-              /></template>
+            <GlButton html-type="submit" type="primary" aria-label="Search" v-bind="searchProps">
+              <template v-if="column === 1 && !searchProps.icon" #icon><SearchOutlined /></template>
               <template v-if="column > 1">Search</template>
             </GlButton>
             <GlButton html-type="reset" aria-label="Reset" v-bind="actions?.reset">

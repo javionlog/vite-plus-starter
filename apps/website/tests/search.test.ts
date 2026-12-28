@@ -23,13 +23,75 @@ describe('GlSearch', () => {
     expect(html).toContain('value="Alice"')
     expect(html).toContain('type="submit"')
     expect(html).toContain('type="reset"')
-    expect(html).toContain('disabled')
     expect(html).toContain('Search')
     expect(html).toContain('Reset')
     expect(html).toContain('ant-btn-dangerous')
     expect(html).not.toContain('actions=')
     expect(html.indexOf('type="submit"')).toBeLessThan(html.indexOf('</form>'))
     expect(html.indexOf('type="reset"')).toBeLessThan(html.indexOf('</form>'))
+  })
+
+  test.each([
+    [{ name: null }, true],
+    [{ name: undefined }, true],
+    [{ name: '' }, true],
+    [{ name: '  \t' }, true],
+    [{ name: [] }, true],
+    [{ name: 'Alice', other: null }, false],
+    [{ name: 'Alice' }, false],
+    [{ name: ['Alice'] }, false],
+    [{ name: 0, active: false }, false],
+    [{}, true],
+  ])('disables search based on required model values: %s', async (modelValue, disabled) => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            modelValue,
+            items: [{ name: 'name', required: true }, { name: 'other' }],
+            grid: { columns: 2 },
+          }),
+      }),
+    )
+
+    const searchButton = html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]
+    expect(searchButton).toBeDefined()
+    expect(searchButton?.includes('disabled')).toBe(disabled)
+  })
+
+  test.each([
+    [{ user: { name: 'Alice' } }, 'user.name', false],
+    [{ user: { name: ' ' } }, 'user.name', true],
+    [{ user: null }, 'user.name', true],
+    [{ 'user.name': 'Alice' }, ['user.name'], false],
+    [{ users: [{ name: 'Alice' }] }, ['users', 0, 'name'], false],
+    [{ users: [] }, ['users', 0, 'name'], true],
+  ])('checks required field paths in %s', async (modelValue, name, disabled) => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () => h(GlSearch, { modelValue, items: [{ name, required: true }] }),
+      }),
+    )
+
+    const searchButton = html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]
+    expect(searchButton).toBeDefined()
+    expect(searchButton?.includes('disabled')).toBe(disabled)
+  })
+
+  test('ignores empty optional fields and items without names', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            modelValue: { name: null },
+            items: [{ name: 'name' }, { required: true }],
+          }),
+      }),
+    )
+
+    const searchButton = html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]
+    expect(searchButton).toBeDefined()
+    expect(searchButton).not.toContain('disabled')
   })
 
   test('uses span and offset to decide whether to show the expand control', async () => {

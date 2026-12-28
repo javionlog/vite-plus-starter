@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { SelectExpose, SelectProps, SelectSlots } from './type'
 import { Select } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlSelect', inheritAttrs: false })
+const GlSelect = defineComponent(
+  (_props: SelectProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<SelectExpose>()
+    expose(exposed)
+    return () => h(Select, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlSelect',
+    inheritAttrs: false,
+    slots: Object as SlotsType<SelectSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ SelectProps
-type Slots = SelectSlots
-type Expose = SelectExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlSelect as typeof GlSelect & {
+  new (): InstanceType<typeof GlSelect> & SelectExpose
+}
 </script>
-
-<template>
-  <Select :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </Select>
-</template>

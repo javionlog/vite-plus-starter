@@ -23,6 +23,8 @@ vi.mock('antdv-next', async () => {
         return () =>
           h('div', { ...attrs, 'data-value': props.value, 'data-picker': name }, [
             slots.cellRender?.({ current: 'current', info: 'info' }),
+            slots.renderExtraFooter?.('date'),
+            slots.multi?.('date', { selected: true }),
           ])
       },
     })
@@ -71,5 +73,27 @@ describe('picker wrappers', () => {
     expect(cellRender).toHaveBeenCalledExactlyOnceWith({ current: 'current', info: 'info' })
     expect(onUpdate).toHaveBeenCalledOnce()
     expect(onUpdate).toHaveBeenCalledWith('updated')
+  })
+
+  test('DatePicker forwards primitive slot arguments unchanged', async () => {
+    const footer = vi.fn((mode: string) => h('span', mode))
+    const html = await renderToString(
+      createSSRApp({ render: () => h(GlDatePicker, {}, { renderExtraFooter: footer }) }),
+    )
+
+    expect(html).toContain('<span>date</span>')
+    expect(footer).toHaveBeenCalledExactlyOnceWith('date')
+  })
+
+  test('DatePicker forwards all slot arguments', async () => {
+    const multi = vi.fn((mode: string, info: { selected: boolean }) =>
+      h('span', `${mode}-${info.selected}`),
+    )
+    const html = await renderToString(
+      createSSRApp({ render: () => h(GlDatePicker, {}, { multi }) }),
+    )
+
+    expect(html).toContain('<span>date-true</span>')
+    expect(multi).toHaveBeenCalledExactlyOnceWith('date', { selected: true })
   })
 })

@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { AutoCompleteExpose, AutoCompleteProps, AutoCompleteSlots } from './type'
 import { AutoComplete } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlAutoComplete', inheritAttrs: false })
+const GlAutoComplete = defineComponent(
+  (_props: AutoCompleteProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<AutoCompleteExpose>()
+    expose(exposed)
+    return () => h(AutoComplete, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlAutoComplete',
+    inheritAttrs: false,
+    slots: Object as SlotsType<AutoCompleteSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ AutoCompleteProps
-type Slots = AutoCompleteSlots
-type Expose = AutoCompleteExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlAutoComplete as typeof GlAutoComplete & {
+  new (): InstanceType<typeof GlAutoComplete> & AutoCompleteExpose
+}
 </script>
-
-<template>
-  <AutoComplete :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </AutoComplete>
-</template>

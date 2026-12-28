@@ -1,41 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { InputSearchExpose, InputSearchProps, InputSearchSlots } from './type'
 import { InputSearch } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlInputSearch', inheritAttrs: false })
+const GlInputSearch = defineComponent(
+  (_props: InputSearchProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<InputSearchExpose>()
+    expose(exposed)
+    return () => h(InputSearch, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlInputSearch',
+    inheritAttrs: false,
+    slots: Object as SlotsType<InputSearchSlots>,
+  },
+)
 
-type Props = InputSearchProps
-type Slots = InputSearchSlots
-type Expose = InputSearchExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  enterButton: undefined,
-  searchIcon: undefined,
-  loading: undefined,
-  hidden: undefined,
-  disabled: undefined,
-  addonBefore: undefined,
-  addonAfter: undefined,
-  bordered: undefined,
-  readonly: undefined,
-  prefix: undefined,
-  suffix: undefined,
-  allowClear: undefined,
-  autoFocus: undefined,
-  showCount: undefined,
-  changeOnComposing: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlInputSearch as typeof GlInputSearch & {
+  new (): InstanceType<typeof GlInputSearch> & InputSearchExpose
+}
 </script>
-
-<template>
-  <InputSearch :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope = {}">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </InputSearch>
-</template>

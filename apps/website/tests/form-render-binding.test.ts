@@ -40,12 +40,12 @@ describe('rendered form control binding', () => {
   test('preserves vnode and attrs listeners before updating the model', async () => {
     const model = shallowRef<Record<string, unknown>>({ name: 'Alice' })
     const calls: string[] = []
-    const { FormControlRenderer } = useFormControls(model)
+    const { RenderControl } = useFormControls(model)
 
     await renderToString(
       createSSRApp({
         render: () =>
-          h(FormControlRenderer, {
+          h(RenderControl, {
             item: {
               name: 'name',
               component: () =>
@@ -66,12 +66,12 @@ describe('rendered form control binding', () => {
     const model = shallowRef<Record<string, unknown> | undefined>(undefined)
     const vnodeListener = vi.fn()
     const attrsListener = vi.fn()
-    const { FormControlRenderer } = useFormControls(model)
+    const { RenderControl } = useFormControls(model)
 
     await renderToString(
       createSSRApp({
         render: () =>
-          h(FormControlRenderer, {
+          h(RenderControl, {
             item: {
               name: 'name',
               component: () => h(GlInput, { 'onUpdate:value': vnodeListener }),

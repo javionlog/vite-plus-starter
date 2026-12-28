@@ -1,44 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { InputExpose, InputProps, InputSlots } from './type'
 import { Input } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({
-  name: 'GlInput',
-  inheritAttrs: false,
-})
+const GlInput = defineComponent(
+  (_props: InputProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<InputExpose>()
+    expose(exposed)
+    return () => h(Input, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlInput',
+    inheritAttrs: false,
+    slots: Object as SlotsType<InputSlots>,
+  },
+)
 
-type Props = InputProps
-type Slots = InputSlots
-type Expose = InputExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  readonly: undefined,
-  hidden: undefined,
-  autoFocus: undefined,
-  disabled: undefined,
-  bordered: undefined,
-  addonBefore: undefined,
-  addonAfter: undefined,
-  prefix: undefined,
-  suffix: undefined,
-  allowClear: undefined,
-  showCount: undefined,
-  changeOnComposing: undefined,
-})
-
-const slots = defineSlots<Slots>()
-
-const { exposed, setRef } = forwardRef<Expose>()
-
-defineExpose<Expose>(exposed)
+export default GlInput as typeof GlInput & {
+  new (): InstanceType<typeof GlInput> & InputExpose
+}
 </script>
-
-<template>
-  <Input :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope = {}">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </Input>
-</template>

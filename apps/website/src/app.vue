@@ -1,8 +1,6 @@
 <script setup lang="tsx">
-import type { FormItemProps, FormExpose } from '@/components'
-import { ref, useTemplateRef } from 'vue'
-
-const formRef = useTemplateRef<FormExpose>('form')
+import type { FormItemProps } from '@/components'
+import { ref } from 'vue'
 
 const formModel = ref({
   name: '',
@@ -19,7 +17,7 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
   {
     name: 'name',
     label: '姓名',
-    rules: [{ required: true }],
+    required: true,
     component: 'input',
   },
   {
@@ -104,7 +102,16 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
   {
     name: 'birthday',
     label: '生日',
-    component: { is: 'datePicker', props: {}, slots: { renderExtraFooter: mode => mode } },
+    component: {
+      is: 'datePicker',
+      props: {},
+      slots: {
+        renderExtraFooter: mode => mode,
+        cellRender: ({ current }) => {
+          return '-' + current.$D
+        },
+      },
+    },
   },
 ]
 </script>
@@ -114,20 +121,7 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
     <AConfigProvider>
       <AApp>
         <div class="my-5">表单结果：{{ formModel }}</div>
-        <GlSearch
-          ref="form"
-          v-model="formModel"
-          :items="formItems"
-          :label-col="{ span: 8 }"
-          :actions="{
-            search: {
-              disabled: !formModel.name?.trim(),
-              onClick: () => {
-                formRef?.validate()
-              },
-            },
-          }"
-        />
+        <GlSearch ref="form" v-model="formModel" :items="formItems" :label-col="{ span: 8 }" />
       </AApp>
     </AConfigProvider>
   </AStyleProvider>

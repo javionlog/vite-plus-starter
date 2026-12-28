@@ -35,7 +35,8 @@ const {
   getItemControlProps,
   getFormItemProps,
   getGridItemProps,
-  FormControlRenderer,
+  ConfigControl,
+  RenderControl,
 } = useFormControls(model)
 
 const formProps = computed(() => {
@@ -57,12 +58,8 @@ defineExpose<Expose>(exposed)
         v-bind="getGridItemProps(item.gridItem, getItemProps)"
       >
         <AFormItem v-bind="getFormItemProps(item)">
-          <component
-            :is="components[item.component.is]"
-            v-if="isComponentConfig(item.component)"
-            v-bind="getItemControlProps(item)"
-          />
-          <FormControlRenderer v-else-if="typeof item.component === 'function'" :item="item" />
+          <ConfigControl v-if="isComponentConfig(item.component)" :item="item" />
+          <RenderControl v-else-if="typeof item.component === 'function'" :item="item" />
           <component
             :is="typeof item.component === 'string' ? components[item.component] : item.component"
             v-else-if="item.component"

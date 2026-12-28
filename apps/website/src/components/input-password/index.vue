@@ -1,40 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { InputPasswordExpose, InputPasswordProps, InputPasswordSlots } from './type'
 import { InputPassword } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlInputPassword', inheritAttrs: false })
+const GlInputPassword = defineComponent(
+  (_props: InputPasswordProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<InputPasswordExpose>()
+    expose(exposed)
+    return () => h(InputPassword, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlInputPassword',
+    inheritAttrs: false,
+    slots: Object as SlotsType<InputPasswordSlots>,
+  },
+)
 
-type Props = InputPasswordProps
-type Slots = InputPasswordSlots
-type Expose = InputPasswordExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  visibilityToggle: undefined,
-  suffix: undefined,
-  iconVisible: undefined,
-  disabled: undefined,
-  addonBefore: undefined,
-  addonAfter: undefined,
-  bordered: undefined,
-  readonly: undefined,
-  hidden: undefined,
-  prefix: undefined,
-  allowClear: undefined,
-  autoFocus: undefined,
-  showCount: undefined,
-  changeOnComposing: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlInputPassword as typeof GlInputPassword & {
+  new (): InstanceType<typeof GlInputPassword> & InputPasswordExpose
+}
 </script>
-
-<template>
-  <InputPassword :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </InputPassword>
-</template>

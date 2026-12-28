@@ -189,6 +189,31 @@ describe('GlForm', () => {
     expect(html).toContain('ant-checkbox-checked')
   })
 
+  test('passes configured slots to the selected control', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlForm, {
+            items: [
+              {
+                name: 'name',
+                component: {
+                  is: 'input',
+                  props: { placeholder: 'Enter name' },
+                  slots: { prefix: () => h('span', 'Configured prefix') },
+                },
+              },
+            ],
+            modelValue: { name: 'Alice' },
+          }),
+      }),
+    )
+
+    expect(html).toContain('Configured prefix')
+    expect(html).toContain('placeholder="Enter name"')
+    expect(html).toContain('value="Alice"')
+  })
+
   test('renders form item content from its existing props', async () => {
     const items = [
       {

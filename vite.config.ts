@@ -38,6 +38,7 @@ export default defineConfig({
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     overrides: websiteLint.overrides,
     rules: {
+      eqeqeq: ['error', 'always'],
       'no-console': ['error'],
       'typescript/no-empty-object-type': ['error'],
     },

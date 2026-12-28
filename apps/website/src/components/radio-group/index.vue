@@ -1,29 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { RadioGroupExpose, RadioGroupProps, RadioGroupSlots } from './type'
 import { RadioGroup } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlRadioGroup', inheritAttrs: false })
+const GlRadioGroup = defineComponent(
+  (_props: RadioGroupProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<RadioGroupExpose>()
+    expose(exposed)
+    return () => h(RadioGroup, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlRadioGroup',
+    inheritAttrs: false,
+    slots: Object as SlotsType<RadioGroupSlots>,
+  },
+)
 
-type Props = RadioGroupProps
-type Slots = RadioGroupSlots
-type Expose = RadioGroupExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  disabled: undefined,
-  block: undefined,
-  vertical: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlRadioGroup as typeof GlRadioGroup & {
+  new (): InstanceType<typeof GlRadioGroup> & RadioGroupExpose
+}
 </script>
-
-<template>
-  <RadioGroup :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </RadioGroup>
-</template>

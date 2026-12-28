@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { CascaderPanelExpose, CascaderPanelProps, CascaderPanelSlots } from './type'
 import { CascaderPanel } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlCascaderPanel', inheritAttrs: false })
+const GlCascaderPanel = defineComponent(
+  (_props: CascaderPanelProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<CascaderPanelExpose>()
+    expose(exposed)
+    return () => h(CascaderPanel, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlCascaderPanel',
+    inheritAttrs: false,
+    slots: Object as SlotsType<CascaderPanelSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ CascaderPanelProps
-type Slots = CascaderPanelSlots
-type Expose = CascaderPanelExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlCascaderPanel as typeof GlCascaderPanel & {
+  new (): InstanceType<typeof GlCascaderPanel> & CascaderPanelExpose
+}
 </script>
-
-<template>
-  <CascaderPanel :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </CascaderPanel>
-</template>

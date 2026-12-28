@@ -1,29 +1,28 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type {
   DateQuarterPickerExpose,
   DateQuarterPickerProps,
   DateQuarterPickerSlots,
 } from './type'
 import { DateQuarterPicker } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlDateQuarterPicker', inheritAttrs: false })
+const GlDateQuarterPicker = defineComponent(
+  (_props: DateQuarterPickerProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<DateQuarterPickerExpose>()
+    expose(exposed)
+    return () => h(DateQuarterPicker, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlDateQuarterPicker',
+    inheritAttrs: false,
+    slots: Object as SlotsType<DateQuarterPickerSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ DateQuarterPickerProps
-type Slots = DateQuarterPickerSlots
-type Expose = DateQuarterPickerExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlDateQuarterPicker as typeof GlDateQuarterPicker & {
+  new (): InstanceType<typeof GlDateQuarterPicker> & DateQuarterPickerExpose
+}
 </script>
-
-<template>
-  <DateQuarterPicker :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </DateQuarterPicker>
-</template>

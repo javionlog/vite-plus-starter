@@ -1,34 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { ColorPickerExpose, ColorPickerProps, ColorPickerSlots } from './type'
 import { ColorPicker } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlColorPicker', inheritAttrs: false })
+const GlColorPicker = defineComponent(
+  (_props: ColorPickerProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<ColorPickerExpose>()
+    expose(exposed)
+    return () => h(ColorPicker, { ...attrs, ref: setRef } as ColorPickerProps, slots)
+  },
+  {
+    name: 'GlColorPicker',
+    inheritAttrs: false,
+    slots: Object as SlotsType<ColorPickerSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ ColorPickerProps
-type Slots = ColorPickerSlots
-type Expose = ColorPickerExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  open: undefined,
-  disabled: undefined,
-  allowClear: undefined,
-  arrow: undefined,
-  disabledAlpha: undefined,
-  disabledFormat: undefined,
-  autoAdjustOverflow: undefined,
-  destroyOnHidden: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlColorPicker as typeof GlColorPicker & {
+  new (): InstanceType<typeof GlColorPicker> & ColorPickerExpose
+}
 </script>
-
-<template>
-  <ColorPicker :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </ColorPicker>
-</template>

@@ -1,25 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { TextAreaExpose, TextAreaProps, TextAreaSlots } from './type'
 import { TextArea } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlTextArea', inheritAttrs: false })
+const GlTextArea = defineComponent(
+  (_props: TextAreaProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<TextAreaExpose>()
+    expose(exposed)
+    return () => h(TextArea, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlTextArea',
+    inheritAttrs: false,
+    slots: Object as SlotsType<TextAreaSlots>,
+  },
+)
 
-type Props = /* @vue-ignore */ TextAreaProps
-type Slots = TextAreaSlots
-type Expose = TextAreaExpose
-
-const props = withDefaults(defineProps<Props>(), {})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlTextArea as typeof GlTextArea & {
+  new (): InstanceType<typeof GlTextArea> & TextAreaExpose
+}
 </script>
-
-<template>
-  <TextArea :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope = {}">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </TextArea>
-</template>

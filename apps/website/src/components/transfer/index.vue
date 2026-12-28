@@ -1,32 +1,24 @@
-<script setup lang="ts">
+<script lang="ts">
+import type { SlotsType } from 'vue'
 import type { TransferExpose, TransferProps, TransferSlots } from './type'
 import { Transfer } from 'antdv-next'
-import { mergeProps } from 'vue'
+import { defineComponent, h } from 'vue'
 import { forwardRef } from '@/utils'
 
-defineOptions({ name: 'GlTransfer', inheritAttrs: false })
+const GlTransfer = defineComponent(
+  (_props: TransferProps, { attrs, slots, expose }) => {
+    const { exposed, setRef } = forwardRef<TransferExpose>()
+    expose(exposed)
+    return () => h(Transfer, { ...attrs, ref: setRef }, slots)
+  },
+  {
+    name: 'GlTransfer',
+    inheritAttrs: false,
+    slots: Object as SlotsType<TransferSlots>,
+  },
+)
 
-type Props = TransferProps
-type Slots = TransferSlots
-type Expose = TransferExpose
-
-const props = withDefaults(defineProps<Props>(), {
-  disabled: undefined,
-  showSearch: undefined,
-  showSelectAll: undefined,
-  oneWay: undefined,
-  pagination: undefined,
-  selectionsIcon: undefined,
-})
-const slots = defineSlots<Slots>()
-const { exposed, setRef } = forwardRef<Expose>()
-defineExpose<Expose>(exposed)
+export default GlTransfer as typeof GlTransfer & {
+  new (): InstanceType<typeof GlTransfer> & TransferExpose
+}
 </script>
-
-<template>
-  <Transfer :ref="setRef" v-bind="mergeProps($attrs, props)">
-    <template v-for="(_, name) in slots" #[name]="scope">
-      <slot :name="name" v-bind="scope as any" />
-    </template>
-  </Transfer>
-</template>
