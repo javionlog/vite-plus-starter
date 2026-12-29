@@ -3,7 +3,7 @@ import type {
   FormItemProps as AntFormItemProps,
   FormProps as AntFormProps,
 } from 'antdv-next'
-import type { Component, VNode } from 'vue'
+import type { Component, FunctionalComponent, VNode } from 'vue'
 import type { AutoCompleteSlots } from '../auto-complete/type'
 import type { CascaderPanelSlots } from '../cascader-panel/type'
 import type { CascaderSlots } from '../cascader/type'
@@ -81,15 +81,23 @@ type SlotsFor<K extends keyof typeof components> = K extends keyof ComponentSlot
   ? ComponentSlots[K]
   : Record<string, (...args: any[]) => any>
 
-export type ComponentConfig = {
-  [K in keyof typeof components]: {
-    is: K
-    props?: InstanceType<(typeof components)[K]>['$props']
-    slots?: Partial<SlotsFor<K>>
-  }
-}[keyof typeof components]
+export type ComponentConfig =
+  | {
+      [K in keyof typeof components]: {
+        is: K
+        props?: InstanceType<(typeof components)[K]>['$props']
+        slots?: Partial<SlotsFor<K>>
+      }
+    }[keyof typeof components]
+  | {
+      /** Explicitly render a functional component rather than a zero-argument render function. */
+      is: FunctionalComponent<any, any, any>
+      props?: Record<string, any>
+      slots?: Record<string, (...args: any[]) => any>
+    }
 
 export type FormItemProps<Values = any> = AntFormItemProps<Values> & {
+  name: NonNullable<AntFormItemProps<Values>['name']>
   component?: keyof typeof components | ComponentConfig | FormComponent
   gridItem?: GridItemProps
 }

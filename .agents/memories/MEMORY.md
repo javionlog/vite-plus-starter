@@ -15,10 +15,13 @@
 - Vue 组件实例不能依赖 Object.keys 枚举；生产环境键可能为空，ref 转发应按需读取属性。
 - Vue SFC script setup 模板插槽作用域只接收首个参数；需在包装组件自身渲染函数直接透传 slots。
 - Vite test SSR transforms template SFCs without client render; mounted custom-renderer tests need client template compilation or another transform.
+- Vue 3.5 functional component refs resolve to the root host node; fragments expose their anchor, not an inner control.
+- GlGrid 顺序 getItemProps 无法识别独立子组件渲染边界；子组件应使用 getItemsProps 一次计算完整列表。
 
 ## 工作方式反馈
 
 - 表单项已有属性可表达时，不额外添加重复的 slots 配置。
+- GlForm 表单项以必填 name 作为循环 key，不增加 itemKey 或复杂的身份管理。
 
 ## 技术约定
 

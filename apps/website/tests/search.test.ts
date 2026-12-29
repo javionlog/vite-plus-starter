@@ -101,7 +101,7 @@ describe('GlSearch', () => {
         render: () =>
           h(GlSearch, {
             model: { name: null },
-            items: [{ name: 'name' }, { required: true }],
+            items: [{ name: 'name' }, { required: true } as any],
           }),
       }),
     )
@@ -119,9 +119,9 @@ describe('GlSearch', () => {
             grid: { columns: 3, maxRows: 1 },
             actions: { search: {}, reset: {} },
             items: [
-              { label: 'First', gridItem: { column: { span: 1, offset: 1 } } },
-              { label: 'Second' },
-              { label: 'Third' },
+              { name: 'first', label: 'First', gridItem: { column: { span: 1, offset: 1 } } },
+              { name: 'second', label: 'Second' },
+              { name: 'third', label: 'Third' },
             ],
           }),
       }),
@@ -132,6 +132,101 @@ describe('GlSearch', () => {
     expect(html).toContain('aria-expanded="false"')
   })
 
+  test('wraps an item that does not fit in the remaining columns', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            grid: { columns: 3, maxRows: 2 },
+            items: [
+              { name: 'first', label: 'First', gridItem: { column: { span: 2 } } },
+              { name: 'second', label: 'Second', gridItem: { column: { span: 2 } } },
+              { name: 'third', label: 'Third', gridItem: { column: { span: 2 } } },
+            ],
+          }),
+      }),
+    )
+    expect(html).toContain('aria-expanded="false"')
+    expect(html.match(/display:none/g)).toHaveLength(1)
+  })
+
+  test.each(['form', 'grid'])(
+    'excludes explicitly hidden %s items from layout but checks required values',
+    async kind => {
+      const html = await renderToString(
+        createSSRApp({
+          render: () =>
+            h(GlSearch, {
+              grid: { columns: 2 },
+              model: { hidden: '', visible: 'ok' },
+              items: [
+                {
+                  name: 'hidden',
+                  required: true,
+                  ...(kind === 'form' ? { hidden: true } : { gridItem: { hidden: true } }),
+                },
+                { name: 'visible', required: true },
+                { name: 'last', label: 'Last' },
+              ],
+            }),
+        }),
+      )
+      expect(html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]).toContain('disabled')
+      expect(html).not.toContain('aria-expanded')
+    },
+  )
+
+  test('keeps collapsed required items in the required check', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            grid: { columns: 1 },
+            model: { first: 'ok', second: '' },
+            items: [{ name: 'first' }, { name: 'second', required: true }],
+          }),
+      }),
+    )
+    expect(html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]).toContain('disabled')
+    expect(html).toContain('aria-expanded="false"')
+  })
+
+  test('ignores hidden fields when deciding whether vertical actions need a label', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            layout: 'vertical',
+            items: [
+              { name: 'hidden', label: 'Hidden', gridItem: { hidden: true } },
+              { name: 'input', component: 'input' },
+            ],
+          }),
+      }),
+    )
+    expect(html.slice(html.indexOf('gl-search-actions-item'))).not.toContain('ant-form-item-label')
+  })
+
+  test.each([
+    ['span 2', true],
+    ['2 / 4', false],
+  ])('uses supported gridColumn values for collapse: %s', async (gridColumn, expanded) => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlSearch, {
+            grid: { columns: 2 },
+            items: [
+              { name: 'first', gridItem: { gridColumn } },
+              { name: 'second', label: 'Second' },
+            ],
+          }),
+      }),
+    )
+    expect(html.includes('aria-expanded')).toBe(expanded)
+    expect(html).toContain(`grid-column:${gridColumn}`)
+  })
+
   test('reserves a form label above actions in vertical layout', async () => {
     const html = await renderToString(
       createSSRApp({
@@ -139,7 +234,7 @@ describe('GlSearch', () => {
           h(GlSearch, {
             layout: 'vertical',
             grid: { columns: 2 },
-            items: [{ label: 'Name', component: 'input' }],
+            items: [{ name: 'name', label: 'Name', component: 'input' }],
           }),
       }),
     )
@@ -155,7 +250,8 @@ describe('GlSearch', () => {
   test('does not reserve a label for vertical forms without labels', async () => {
     const html = await renderToString(
       createSSRApp({
-        render: () => h(GlSearch, { layout: 'vertical', items: [{ component: 'input' }] }),
+        render: () =>
+          h(GlSearch, { layout: 'vertical', items: [{ name: 'input', component: 'input' }] }),
       }),
     )
 
@@ -195,7 +291,11 @@ describe('GlSearch', () => {
           h(GlSearch, {
             grid: { columns: { xs: 1, sm: 1, md: 1, lg: 1, xl: 1, '2xl': 2 } },
             actions: { search: {}, reset: {} },
-            items: [{ label: 'First' }, { label: 'Second' }, { label: 'Third' }],
+            items: [
+              { name: 'first', label: 'First' },
+              { name: 'second', label: 'Second' },
+              { name: 'third', label: 'Third' },
+            ],
           }),
       }),
     )

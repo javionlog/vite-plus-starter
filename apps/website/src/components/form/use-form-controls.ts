@@ -2,7 +2,8 @@ import type { FormItemProps, FormProps } from 'antdv-next'
 import type { Component, PropType, Ref, VNode } from 'vue'
 import type { GridItemProps } from '../grid-item/type'
 import type { ComponentConfig, FormItemProps as GlFormItemProps } from './type'
-import { cloneVNode, defineComponent, h, isVNode, mergeProps } from 'vue'
+import { cloneVNode, defineComponent, h, isVNode, mergeProps, toRaw } from 'vue'
+import { forwardRef } from '@/utils'
 import { components } from './components'
 
 function isComponentConfig(component: GlFormItemProps['component']): component is ComponentConfig {
@@ -12,45 +13,44 @@ function isComponentConfig(component: GlFormItemProps['component']): component i
     !isVNode(component) &&
     !('render' in component || 'setup' in component || 'template' in component) &&
     'is' in component &&
-    typeof component.is === 'string' &&
-    Object.hasOwn(components, component.is)
+    ((typeof component.is === 'string' && Object.hasOwn(components, component.is)) ||
+      typeof component.is === 'function')
   )
 }
 
-export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
-  const generatedKeys = new WeakMap<object, number>()
-  let generatedKey = 0
+function getRegisteredName(component: unknown) {
+  const raw = component && typeof component === 'object' ? toRaw(component) : component
+  return (Object.keys(components) as (keyof typeof components)[]).find(
+    key => components[key] === raw,
+  )
+}
 
-  function getKeyedItems(items: GlFormItemProps[] | undefined) {
-    if (!items?.length) return []
-    const names = items.map(item => {
-      if (item.name === null || item.name === undefined) return undefined
-      const path = Array.isArray(item.name)
-        ? item.name
-        : typeof item.name === 'string'
-          ? item.name.split('.')
-          : [item.name]
-      return JSON.stringify(path)
-    })
-    const usedNames = new Set<string>()
-    return items.map((item, index) => {
-      const name = names[index]
-      let key: string
-      if (name !== undefined && !usedNames.has(name)) {
-        key = `name:${name}`
-        usedNames.add(name)
-      } else {
-        let generated = generatedKeys.get(item)
-        if (generated === undefined) {
-          generated = generatedKey++
-          generatedKeys.set(item, generated)
-        }
-        key = `generated:${generated}`
-      }
-      return { item, key }
-    })
+function forwardControlRef() {
+  const forwarded = forwardRef<Record<string, unknown>>()
+  let element: Element | null = null
+  const setRef = (instance: Parameters<typeof forwarded.setRef>[0]) => {
+    element = instance && !('$' in instance) ? instance : null
+    forwarded.setRef(instance)
   }
+  const exposed = new Proxy(forwarded.exposed, {
+    get(target, key, receiver) {
+      if (element && !(typeof key === 'string' && key.startsWith('$')) && key in element) {
+        const value: unknown = Reflect.get(element, key, element)
+        return typeof value === 'function' ? value.bind(element) : value
+      }
+      return Reflect.get(target, key, receiver)
+    },
+    has(target, key) {
+      return (
+        Reflect.has(target, key) ||
+        (!!element && !(typeof key === 'string' && key.startsWith('$')) && key in element)
+      )
+    },
+  })
+  return { exposed, setRef }
+}
 
+export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
   function getFormItemProps({
     component: _component,
     gridItem: _gridItem,
@@ -59,18 +59,31 @@ export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
     return item
   }
 
-  function getGridItemProps(
-    item: GridItemProps | undefined,
-    getItemProps: (item: GridItemProps) => GridItemProps,
+  function getGridItems(
+    items: GlFormItemProps[],
+    getItemsProps: (items: GridItemProps[]) => GridItemProps[],
   ) {
-    const layout = getItemProps(item ?? {})
-    return { ...layout, ...item, hidden: layout.hidden || item?.hidden }
+    const layouts = getItemsProps(
+      items.map(item => ({
+        ...item.gridItem,
+        hidden: item.hidden || item.gridItem?.hidden,
+      })),
+    )
+    return items.map((item, index) => ({
+      item,
+      gridItemProps: {
+        ...layouts[index],
+        ...item.gridItem,
+        hidden: item.hidden || item.gridItem?.hidden || layouts[index]?.hidden,
+      },
+    }))
   }
 
   function getItemControlProps(item: GlFormItemProps) {
     const component = item.component
     const config = isComponentConfig(component) ? component : undefined
-    const name = typeof component === 'string' ? component : config?.is
+    const selected = config ? config.is : component
+    const name = typeof selected === 'string' ? selected : getRegisteredName(selected)
     return createControlBindingProps({
       model,
       field: item.name,
@@ -84,14 +97,23 @@ export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
     props: {
       item: { type: Object as PropType<GlFormItemProps>, required: true },
     },
-    setup(props, { attrs }) {
+    setup(props, { attrs, expose }) {
+      const { exposed, setRef } = forwardControlRef()
+      // Keep the merged ref shape stable so Vue clears a removed user ref.
+      const emptyRef = () => {}
+      expose(exposed)
       return () => {
         const config = props.item.component
         if (!isComponentConfig(config)) return null
-        return h(
-          components[config.is] as Component,
-          mergeProps(attrs, getItemControlProps(props.item)),
-          config.slots,
+        const controlProps = mergeProps(attrs, getItemControlProps(props.item))
+        return cloneVNode(
+          h(
+            (typeof config.is === 'string' ? components[config.is] : config.is) as Component,
+            { ...controlProps, ref: controlProps.ref ?? emptyRef },
+            config.slots,
+          ),
+          { ref: setRef },
+          true,
         )
       }
     },
@@ -102,23 +124,23 @@ export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
     props: {
       item: { type: Object as PropType<GlFormItemProps>, required: true },
     },
-    setup(props, { attrs }) {
+    setup(props, { attrs, expose }) {
+      const { exposed, setRef } = forwardControlRef()
+      expose(exposed)
       return () => {
         const render = props.item.component as () => VNode
         const vnode = render()
         if (!isVNode(vnode)) return vnode
 
-        const name = (Object.keys(components) as (keyof typeof components)[]).find(
-          key => components[key] === vnode.type,
-        )
-        if (!name) return cloneVNode(vnode, attrs)
+        const name = getRegisteredName(vnode.type)
+        if (!name) return cloneVNode(vnode, mergeProps(attrs, { ref: setRef }), true)
 
         const binding = createControlBindingProps({
           model,
           field: props.item.name,
           component: name,
         })
-        return cloneVNode(vnode, mergeProps(attrs, binding))
+        return cloneVNode(vnode, mergeProps(attrs, binding, { ref: setRef }), true)
       }
     },
   })
@@ -127,8 +149,7 @@ export const useFormControls = (model: Readonly<Ref<FormProps['model']>>) => {
     isComponentConfig,
     getItemControlProps,
     getFormItemProps,
-    getGridItemProps,
-    getKeyedItems,
+    getGridItems,
     ConfigControl,
     RenderControl,
   }

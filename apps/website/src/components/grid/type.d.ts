@@ -10,3 +10,9 @@ export type GridProps = {
   collapsed?: boolean
   maxRows?: number
 }
+
+/**
+ * Grid slot APIs:
+ * - getItemProps is sequential and requires all items to be evaluated in order during the Grid slot render.
+ * - getItemsProps calculates a complete list independently and is safe in independently updating children.
+ */

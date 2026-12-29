@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { ScreenSizeKey } from '@/constants'
+import type { GridItemProps } from '../grid-item/type'
 import type { GridProps } from './type'
-import { computed, onBeforeUpdate, useAttrs, useTemplateRef } from 'vue'
+import { computed, onBeforeUpdate, provide, useAttrs, useTemplateRef } from 'vue'
 import { useScreen } from '@/composables'
+import { createGridLayout, gridColumnsKey, resolveColumns } from './layout'
 
 type Props = GridProps
 
@@ -17,20 +18,8 @@ const attrs = useAttrs()
 const gridRef = useTemplateRef<HTMLElement | null>('grid')
 const { breakpoint } = useScreen(gridRef)
 
-const defaultColumns: Record<ScreenSizeKey, number> = {
-  xs: 1,
-  sm: 2,
-  md: 3,
-  lg: 4,
-  xl: 5,
-  '2xl': 6,
-}
-
-const column = computed(() => {
-  if (props.columns === undefined) return defaultColumns[breakpoint.value]
-  if (typeof props.columns === 'object') return props.columns[breakpoint.value]
-  return props.columns
-})
+const column = computed(() => resolveColumns(props.columns, breakpoint.value))
+provide(gridColumnsKey, column)
 
 const gridGap = computed(() =>
   Array.isArray(props.gap) ? `${props.gap[0]}px ${props.gap[1]}px` : `${props.gap}px`,
@@ -45,36 +34,32 @@ const gridStyle = computed(() => ({
   alignItems: props.alignItems,
 }))
 
-let visibleCount = 0
+let layout = createGridLayout(column.value, props.maxRows)
 
 onBeforeUpdate(() => {
-  visibleCount = 0
+  layout = createGridLayout(column.value, props.maxRows)
 })
 
-const getItemProps = (child: unknown) => {
-  const item = child as { column?: { span?: number; offset?: number } }
-  const span = item.column?.span ?? 1
-  const offset = item.column?.offset ?? 0
-  const safeSpan = Math.max(1, Math.min(span, column.value))
-  const safeOffset = Math.max(0, Math.min(offset, column.value - safeSpan))
-  const safeWidth = safeSpan + safeOffset
-  const hidden = props.collapsed && visibleCount + safeWidth > props.maxRows * column.value
-
-  visibleCount += safeWidth
+const itemProps = (layout: ReturnType<typeof createGridLayout>, child: GridItemProps) => {
+  const { width, offset, hidden, gridColumn } = layout(child)
 
   return {
-    hidden,
-    gridColumn: safeWidth > 1 ? `span ${safeWidth}` : undefined,
-    marginLeft:
-      safeOffset > 0
-        ? `calc((100% + ${colGap.value}px) / ${safeWidth} * ${safeOffset})`
-        : undefined,
+    hidden: props.collapsed && hidden,
+    gridColumn: gridColumn ?? (width > 1 ? `span ${width}` : undefined),
+    marginLeft: offset > 0 ? `calc((100% + ${colGap.value}px) / ${width} * ${offset})` : undefined,
   }
+}
+
+// The sequential API is valid only when every item is evaluated in the Grid slot render.
+const getItemProps = (child: GridItemProps) => itemProps(layout, child)
+const getItemsProps = (children: GridItemProps[]) => {
+  const currentLayout = createGridLayout(column.value, props.maxRows)
+  return children.map(child => itemProps(currentLayout, child))
 }
 </script>
 
 <template>
   <div ref="grid" v-bind="attrs" class="gl-grid" :style="gridStyle">
-    <slot :get-item-props="getItemProps" />
+    <slot :get-item-props="getItemProps" :get-items-props="getItemsProps" />
   </div>
 </template>

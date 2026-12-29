@@ -12,10 +12,10 @@ import GlGrid from '../src/components/grid/index.vue'
 import GlSearch from '../src/components/search/index.vue'
 import searchSource from '../src/components/search/index.vue?raw'
 
-vi.mock('@/composables', async () => {
-  const { ref } = await import('vue')
-  return { useScreen: () => ({ breakpoint: ref('lg') }) }
-})
+const screenBreakpoint = ref('lg')
+vi.mock('@/composables', () => ({
+  useScreen: () => ({ breakpoint: screenBreakpoint }),
+}))
 
 // Vite loads SFCs with SSR-only templates in this test environment. Compile the
 // actual templates for the client while retaining the original setup bindings.
@@ -259,7 +259,7 @@ describe('GlForm client interactions', () => {
       const [firstId, secondId] = initial.map(item => item.props.id)
       expect(initial.map(item => item.props.forwardedKey)).toEqual([null, null])
 
-      items.value = [second, first]
+      items.value = [{ ...second }, { ...first }]
       await nextTick()
       const reordered = descendants(view.root, 'form-item')
       expect(reordered.map(item => item.props.name)).toEqual(['second', 'first'])
@@ -282,7 +282,7 @@ describe('GlForm client interactions', () => {
     }
   })
 
-  test('uses unique normalized names for identity across insertion, reorder and removal', async () => {
+  test('uses names for nested item identity across insertion, reorder and removal', async () => {
     const model = ref({
       a: { b: 'nested' },
       'a.b': 'literal',
@@ -304,7 +304,7 @@ describe('GlForm client interactions', () => {
     const items = ref([nested, literal, first])
     const view = mount(() => h(GlForm, { model: model.value, items: items.value } as any))
     try {
-      const initial = itemIds(view.root)
+      let initial = itemIds(view.root)
       expect(input(view.root, 'nested').props.value).toBe('nested')
       expect(input(view.root, 'literal').props.value).toBe('literal')
       expect(input(view.root, 'first').props.value).toBe('first')
@@ -312,7 +312,14 @@ describe('GlForm client interactions', () => {
 
       items.value = [{ ...nested, name: ['a', 'b'] }, literal, first]
       await nextTick()
-      expect(itemIds(view.root)).toEqual(initial)
+      expect(itemIds(view.root).nested).not.toBe(initial.nested)
+      expect(itemIds(view.root).literal).toBe(initial.literal)
+      expect(itemIds(view.root).first).toBe(initial.first)
+
+      items.value = [nested, literal, first]
+      await nextTick()
+      expect(itemIds(view.root).nested).not.toBe(initial.nested)
+      initial = itemIds(view.root)
 
       items.value = [second, first, literal, nested]
       await nextTick()
@@ -352,46 +359,6 @@ describe('GlForm client interactions', () => {
     }
   })
 
-  test('uses names by default and generated keys for unnamed items', async () => {
-    const model = ref({ a: { b: 'shared' } })
-    const first = {
-      name: 'a.b',
-      component: { is: 'input', props: { 'data-field': 'duplicate-1' } },
-    }
-    const second = {
-      name: ['a', 'b'],
-      component: { is: 'input', props: { 'data-field': 'duplicate-2' } },
-    }
-    const unnamed = { component: { is: 'input', props: { 'data-field': 'unnamed' } } }
-    const unnamedSecond = {
-      component: { is: 'input', props: { 'data-field': 'unnamed-2' } },
-    }
-    const items = ref([first, second, unnamed, unnamedSecond])
-    const view = mount(() => h(GlForm, { model: model.value, items: items.value } as any))
-    try {
-      const initial = itemIds(view.root)
-      expect(new Set(Object.values(initial)).size).toBe(4)
-      expect(input(view.root, 'duplicate-1').props.value).toBe('shared')
-      expect(input(view.root, 'duplicate-2').props.value).toBe('shared')
-      items.value = [unnamedSecond, second, unnamed, first]
-      await nextTick()
-      expect(itemIds(view.root)).not.toEqual(initial)
-      expect(input(view.root, 'duplicate-1').props.value).toBe('shared')
-      input(view.root, 'duplicate-1').props.edit('updated')
-      await nextTick()
-      expect(model.value.a.b).toBe('updated')
-      expect(input(view.root, 'duplicate-2').props.value).toBe('updated')
-      items.value = [second, unnamedSecond]
-      await nextTick()
-      expect(itemIds(view.root)).toEqual({
-        'duplicate-2': itemIds(view.root)['duplicate-2'],
-        'unnamed-2': itemIds(view.root)['unnamed-2'],
-      })
-    } finally {
-      view.unmount()
-    }
-  })
-
   test('GlSearch keeps its grid stable while the required status is unchanged', async () => {
     observations.gridRenders = 0
     const model = ref({ name: 'Alice' })
@@ -415,6 +382,126 @@ describe('GlForm client interactions', () => {
       input(view.root, 'name').props.edit('Carol')
       await nextTick()
       expect(search().props.disabled).toBe(false)
+    } finally {
+      view.unmount()
+    }
+  })
+
+  test('GlSearch recomputes layout and required state after item and breakpoint changes', async () => {
+    const model = ref({ first: 'ok', second: '' })
+    const items = ref<any[]>([
+      { name: 'first', gridItem: { column: { span: 2 } } },
+      { name: 'second', required: true, gridItem: { column: { span: 2 } } },
+      { name: 'third', label: 'Third' },
+    ])
+    const columns = { xs: 1, sm: 2, md: 3, lg: 3, xl: 4, '2xl': 6 }
+    const view = mount(() =>
+      h(GlSearch, { model: model.value, items: items.value, grid: { columns } } as any),
+    )
+    const search = () =>
+      descendants(view.root, 'button').find(button => button.props['aria-label'] === 'Search')!
+    const expand = () =>
+      descendants(view.root, 'button').find(button => button.props['aria-label'] === 'Expand')
+    const gridItems = () =>
+      descendants(view.root, 'div').filter(item =>
+        String(item.props.class).includes('gl-grid-item'),
+      )
+    try {
+      expect(expand()).toBeDefined()
+      expect(search().props.disabled).toBe(true)
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        'none',
+        'none',
+      ])
+
+      items.value[1].hidden = true
+      await nextTick()
+      expect(search().props.disabled).toBe(true)
+      expect(expand()).toBeUndefined()
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        'none',
+        undefined,
+      ])
+
+      items.value[1].hidden = false
+      items.value[1].gridItem.hidden = true
+      await nextTick()
+      expect(search().props.disabled).toBe(true)
+      expect(expand()).toBeUndefined()
+
+      items.value[1].gridItem.hidden = false
+      screenBreakpoint.value = 'xl'
+      await nextTick()
+      expect(search().props.disabled).toBe(true)
+      expect(expand()).toBeDefined()
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        undefined,
+        'none',
+      ])
+
+      expand()!.props.onClick()
+      await nextTick()
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ])
+      descendants(view.root, 'button')
+        .find(button => button.props['aria-label'] === 'Collapse')!
+        .props.onClick()
+      await nextTick()
+
+      screenBreakpoint.value = 'xs'
+      await nextTick()
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        'none',
+        'none',
+      ])
+    } finally {
+      screenBreakpoint.value = 'lg'
+      view.unmount()
+    }
+  })
+
+  test('GlGrid recalculates placement after an independent slot update', async () => {
+    const items = ref([
+      { id: 'first', column: { span: 2 }, hidden: false },
+      { id: 'second', column: { span: 2 }, hidden: false },
+      { id: 'third', column: { span: 1 }, hidden: false },
+    ])
+    const view = mount(() =>
+      h(
+        GlGrid,
+        { columns: 3 },
+        {
+          default: ({ getItemProps }: any) =>
+            items.value.map(item =>
+              h(GlGridItem, { ...getItemProps(item), key: item.id }, () => item.id),
+            ),
+        },
+      ),
+    )
+    const gridItems = () =>
+      descendants(view.root, 'div').filter(item =>
+        String(item.props.class).includes('gl-grid-item'),
+      )
+    try {
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        'none',
+        'none',
+      ])
+      items.value[1]!.hidden = true
+      await nextTick()
+      expect(gridItems().map(item => item.props.style?.display)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ])
     } finally {
       view.unmount()
     }

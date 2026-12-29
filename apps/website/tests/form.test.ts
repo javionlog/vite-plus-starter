@@ -35,9 +35,9 @@ describe('GlForm', () => {
           h(GlForm, {
             grid: { columns: 2, gap: [8, 12], alignItems: 'start' },
             items: [
-              { label: 'First', gridItem: { column: { span: 1, offset: 1 } } },
-              { label: 'Second' },
-              { label: 'Third' },
+              { name: 'first', label: 'First', gridItem: { column: { span: 1, offset: 1 } } },
+              { name: 'second', label: 'Second' },
+              { name: 'third', label: 'Third' },
             ],
           }),
       }),
@@ -63,9 +63,13 @@ describe('GlForm', () => {
           h(GlForm, {
             grid: { columns: 2, collapsed: true },
             items: [
-              { label: 'First', gridItem: { gridColumn: 'span 2', marginLeft: '5px' } },
-              { label: 'Second', gridItem: { hidden: true } },
-              { label: 'Third', gridItem: { hidden: false } },
+              {
+                name: 'first',
+                label: 'First',
+                gridItem: { gridColumn: 'span 2', marginLeft: '5px' },
+              },
+              { name: 'second', label: 'Second', gridItem: { hidden: true } },
+              { name: 'third', label: 'Third', gridItem: { hidden: false } },
             ],
           }),
       }),
@@ -89,8 +93,9 @@ describe('GlForm', () => {
 
   test('renders render function and Vue component items', async () => {
     const items = [
-      { label: 'Render', component: () => h('span', 'Render content') },
+      { name: 'render', label: 'Render', component: () => h('span', 'Render content') },
       {
+        name: 'component',
         label: 'Component',
         component: defineComponent(() => () => h('span', 'Component content')),
       },
@@ -104,10 +109,10 @@ describe('GlForm', () => {
 
   test('renders antdv-next controls from string names', async () => {
     const items = [
-      { label: 'Input', component: 'input' },
-      { label: 'Select', component: 'select' },
-      { label: 'Date range', component: 'dateRangePicker' },
-      { label: 'Checkbox', component: 'checkbox' },
+      { name: 'input', label: 'Input', component: 'input' },
+      { name: 'select', label: 'Select', component: 'select' },
+      { name: 'dateRange', label: 'Date range', component: 'dateRangePicker' },
+      { name: 'checkbox', label: 'Checkbox', component: 'checkbox' },
     ] as const
     const html = await renderToString(
       createSSRApp({ render: () => h(GlForm, { items: [...items] }) }),
@@ -175,9 +180,12 @@ describe('GlForm', () => {
 
   test('passes object configuration props to the selected control', async () => {
     const items = [
-      { component: { is: 'input', props: { placeholder: 'Enter name', disabled: true } } },
-      { component: { is: 'select', props: { placeholder: 'Choose an option' } } },
-      { component: { is: 'checkbox', props: { checked: true } } },
+      {
+        name: 'input',
+        component: { is: 'input', props: { placeholder: 'Enter name', disabled: true } },
+      },
+      { name: 'select', component: { is: 'select', props: { placeholder: 'Choose an option' } } },
+      { name: 'checkbox', component: { is: 'checkbox', props: { checked: true } } },
     ] as const
     const html = await renderToString(
       createSSRApp({ render: () => h(GlForm, { items: [...items] }) }),
@@ -242,7 +250,9 @@ describe('GlForm', () => {
       { is: 'input' },
     )
     const html = await renderToString(
-      createSSRApp({ render: () => h(GlForm, { items: [{ component: component as Component }] }) }),
+      createSSRApp({
+        render: () => h(GlForm, { items: [{ name: 'custom', component: component as Component }] }),
+      }),
     )
 
     expect(html).toContain('Custom component')

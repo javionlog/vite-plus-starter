@@ -1,6 +1,8 @@
 <script setup lang="tsx">
-import type { FormItemProps } from '@/components'
+import type { FormProps, FormItemProps } from '@/components'
 import { ref } from 'vue'
+
+const formLayout = ref<FormProps['layout']>('horizontal')
 
 const formModel = ref({
   name: '',
@@ -12,6 +14,21 @@ const formModel = ref({
   hobby: '',
   birthday: '',
 })
+
+const layoutOptions = [
+  {
+    label: 'horizontal',
+    value: 'horizontal',
+  },
+  {
+    label: 'vertical',
+    value: 'vertical',
+  },
+  {
+    label: 'inline',
+    value: 'inline',
+  },
+]
 
 const formItems: FormItemProps<typeof formModel.value>[] = [
   {
@@ -122,7 +139,8 @@ const formItems: FormItemProps<typeof formModel.value>[] = [
     <AConfigProvider>
       <AApp>
         <div class="my-5">表单结果：{{ formModel }}</div>
-        <GlSearch ref="form" :model="formModel" :items="formItems" :label-col="{ span: 8 }" />
+        <GlRadioGroup v-model:value="formLayout" :options="layoutOptions" option-type="button" />
+        <GlSearch ref="form" :model="formModel" :items="formItems" :layout="formLayout" />
       </AApp>
     </AConfigProvider>
   </AStyleProvider>

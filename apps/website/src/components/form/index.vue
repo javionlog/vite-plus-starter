@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormExpose, FormProps } from './type'
-import { computed, mergeProps, toRef } from 'vue'
+import { computed, mergeProps, toRaw, toRef } from 'vue'
 import { forwardRef } from '@/utils'
 import GlGridItem from '../grid-item/index.vue'
 import GlGrid from '../grid/index.vue'
@@ -32,8 +32,7 @@ const {
   isComponentConfig,
   getItemControlProps,
   getFormItemProps,
-  getGridItemProps,
-  getKeyedItems,
+  getGridItems,
   ConfigControl,
   RenderControl,
 } = useFormControls(toRef(props, 'model'))
@@ -50,17 +49,21 @@ defineExpose<Expose>(exposed)
 
 <template>
   <AForm :ref="setRef" v-bind="mergeProps($attrs, formProps)" :model="model">
-    <GlGrid v-bind="{ collapsed: false, ...grid }" v-slot="{ getItemProps }" class="gl-form-grid">
+    <GlGrid v-bind="{ collapsed: false, ...grid }" v-slot="{ getItemsProps }" class="gl-form-grid">
       <GlGridItem
-        v-for="{ item, key } in getKeyedItems(items)"
-        :key="key"
-        v-bind="getGridItemProps(item.gridItem, getItemProps)"
+        v-for="{ item, gridItemProps } in getGridItems(items, getItemsProps)"
+        :key="Array.isArray(item.name) ? JSON.stringify(item.name) : item.name"
+        v-bind="gridItemProps"
       >
         <AFormItem v-bind="getFormItemProps(item)">
           <ConfigControl v-if="isComponentConfig(item.component)" :item="item" />
           <RenderControl v-else-if="typeof item.component === 'function'" :item="item" />
           <component
-            :is="typeof item.component === 'string' ? components[item.component] : item.component"
+            :is="
+              typeof item.component === 'string'
+                ? components[item.component]
+                : toRaw(item.component)
+            "
             v-else-if="item.component"
             v-bind="getItemControlProps(item)"
           />
@@ -74,6 +77,26 @@ defineExpose<Expose>(exposed)
 <style lang="scss" scoped>
 .gl-form-grid {
   flex: 1 1 100%;
+  min-width: 0;
+}
+
+:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-label) {
+  flex: 0 0 100px;
+  max-width: 100px;
+  padding: 0;
+  text-align: end;
+}
+
+:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-label-left) {
+  text-align: start;
+}
+
+:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-label > label::after) {
+  visibility: visible;
+}
+
+:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-control) {
+  flex: 1 1 0;
   min-width: 0;
 }
 

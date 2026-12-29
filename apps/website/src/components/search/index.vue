@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { ScreenSizeKey } from '@/constants'
 import type { SearchExpose, SearchProps } from './type'
 import { DownOutlined, ReloadOutlined, SearchOutlined, UpOutlined } from '@antdv-next/icons'
 import { Divider, FormItem } from 'antdv-next'
@@ -8,6 +7,7 @@ import { useScreen } from '@/composables'
 import { forwardRef } from '@/utils'
 import GlButton from '../button/index.vue'
 import GlForm from '../form/index.vue'
+import { createGridLayout, resolveColumns } from '../grid/layout'
 
 defineOptions({ name: 'GlSearch', inheritAttrs: false })
 
@@ -34,29 +34,13 @@ const collapsed = ref(true)
 const { exposed, setRef } = forwardRef<Expose>()
 defineExpose<Expose>(exposed)
 
-const defaultColumns: Record<ScreenSizeKey, number> = {
-  xs: 1,
-  sm: 2,
-  md: 3,
-  lg: 4,
-  xl: 5,
-  '2xl': 6,
-}
-
-const column = computed(() => {
-  if (props.grid?.columns === undefined) return defaultColumns[breakpoint.value]
-  if (typeof props.grid.columns === 'object') return props.grid.columns[breakpoint.value]
-  return props.grid.columns
-})
+const column = computed(() => resolveColumns(props.grid?.columns, breakpoint.value))
 
 const collapseVisible = computed(() => {
-  let usedColumns = 0
-  for (const item of props.items) {
-    const span = Math.max(1, Math.min(item.gridItem?.column?.span ?? 1, column.value))
-    const offset = Math.max(0, Math.min(item.gridItem?.column?.offset ?? 0, column.value - span))
-    usedColumns += span + offset
-  }
-  return usedColumns > (props.grid?.maxRows ?? 1) * column.value
+  const layout = createGridLayout(column.value, props.grid?.maxRows ?? 1)
+  return props.items.some(
+    item => layout({ ...item.gridItem, hidden: item.hidden || item.gridItem?.hidden }).hidden,
+  )
 })
 
 const formProps = computed(() => {
@@ -119,7 +103,8 @@ const getFormAttrs = () => {
           :is="layout === 'vertical' ? FormItem : 'div'"
           class="gl-search-actions-item"
           v-bind="
-            layout === 'vertical' && items.some(item => item.label && !item.hidden)
+            layout === 'vertical' &&
+            items.some(item => item.label && !item.hidden && !item.gridItem?.hidden)
               ? { label: '\u00a0' }
               : {}
           "
