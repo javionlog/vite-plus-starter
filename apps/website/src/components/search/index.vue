@@ -37,7 +37,7 @@ defineExpose<Expose>(exposed)
 const column = computed(() => resolveColumns(props.grid?.columns, breakpoint.value))
 
 const collapseVisible = computed(() => {
-  const layout = createGridLayout(column.value, props.grid?.maxRows ?? 1)
+  const layout = createGridLayout(column.value, props.grid?.collapsedRows ?? 1)
   return props.items.some(
     item => layout({ ...item.gridItem, hidden: item.hidden || item.gridItem?.hidden }).hidden,
   )

@@ -8,7 +8,7 @@ export type GridProps = {
   alignItems?: 'start' | 'end' | 'center' | 'stretch'
   gap?: number | number[]
   collapsed?: boolean
-  maxRows?: number
+  collapsedRows?: number
 }
 
 /**

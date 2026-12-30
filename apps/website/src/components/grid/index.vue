@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<Props>(), {
   alignItems: 'center',
   gap: 16,
   collapsed: true,
-  maxRows: 1,
+  collapsedRows: 1,
 })
 
 const attrs = useAttrs()
@@ -34,10 +34,10 @@ const gridStyle = computed(() => ({
   alignItems: props.alignItems,
 }))
 
-let layout = createGridLayout(column.value, props.maxRows)
+let layout = createGridLayout(column.value, props.collapsedRows)
 
 onBeforeUpdate(() => {
-  layout = createGridLayout(column.value, props.maxRows)
+  layout = createGridLayout(column.value, props.collapsedRows)
 })
 
 const itemProps = (layout: ReturnType<typeof createGridLayout>, child: GridItemProps) => {
@@ -53,7 +53,7 @@ const itemProps = (layout: ReturnType<typeof createGridLayout>, child: GridItemP
 // The sequential API is valid only when every item is evaluated in the Grid slot render.
 const getItemProps = (child: GridItemProps) => itemProps(layout, child)
 const getItemsProps = (children: GridItemProps[]) => {
-  const currentLayout = createGridLayout(column.value, props.maxRows)
+  const currentLayout = createGridLayout(column.value, props.collapsedRows)
   return children.map(child => itemProps(currentLayout, child))
 }
 </script>

@@ -116,7 +116,7 @@ describe('GlSearch', () => {
       createSSRApp({
         render: () =>
           h(GlSearch, {
-            grid: { columns: 3, maxRows: 1 },
+            grid: { columns: 3, collapsedRows: 1 },
             actions: { search: {}, reset: {} },
             items: [
               { name: 'first', label: 'First', gridItem: { column: { span: 1, offset: 1 } } },
@@ -137,7 +137,7 @@ describe('GlSearch', () => {
       createSSRApp({
         render: () =>
           h(GlSearch, {
-            grid: { columns: 3, maxRows: 2 },
+            grid: { columns: 3, collapsedRows: 2 },
             items: [
               { name: 'first', label: 'First', gridItem: { column: { span: 2 } } },
               { name: 'second', label: 'Second', gridItem: { column: { span: 2 } } },

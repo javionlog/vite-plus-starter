@@ -25,7 +25,7 @@ export function clampGridColumn(gridColumn: string | undefined, columns: number)
   return Number(match[1]) > columns ? `span ${columns}` : gridColumn
 }
 
-export function createGridLayout(columns: number, maxRows: number) {
+export function createGridLayout(columns: number, collapsedRows: number) {
   let row = 0
   let used = 0
 
@@ -45,6 +45,6 @@ export function createGridLayout(columns: number, maxRows: number) {
       used += layoutWidth
     }
 
-    return { span, offset, width, gridColumn, hidden: !item.hidden && row >= maxRows }
+    return { span, offset, width, gridColumn, hidden: !item.hidden && row >= collapsedRows }
   }
 }
