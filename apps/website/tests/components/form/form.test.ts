@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import type { FormItemProps } from '../../../src/components/form/type'
 import { Checkbox, Input } from 'antdv-next'
 import { describe, expect, test } from 'vite-plus/test'
 import { createSSRApp, h } from 'vue'
@@ -143,6 +143,56 @@ describe('GlForm', () => {
     expect(html).toContain('ant-checkbox-checked')
   })
 
+  test('uses model initial values instead of control defaults', async () => {
+    const model = { name: 'Alice', enabled: false }
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlForm, {
+            model,
+            items: [
+              {
+                name: 'name',
+                preserve: true,
+                component: { is: 'input', props: { defaultValue: 'Bob' } },
+              },
+              {
+                name: 'enabled',
+                preserve: true,
+                component: { is: 'checkbox', props: { defaultChecked: true } },
+              },
+            ],
+          }),
+      }),
+    )
+
+    expect(html).toContain('value="Alice"')
+    expect(html).not.toContain('ant-checkbox-checked')
+    expect(model).toEqual({ name: 'Alice', enabled: false })
+  })
+
+  test('control defaults do not initialize undefined model fields', async () => {
+    const model = { enabled: undefined as boolean | undefined }
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(GlForm, {
+            model,
+            items: [
+              {
+                name: 'enabled',
+                preserve: true,
+                component: { is: 'checkbox', props: { defaultChecked: true } },
+              },
+            ],
+          }),
+      }),
+    )
+
+    expect(html).toContain('ant-checkbox-checked')
+    expect(model.enabled).toBeUndefined()
+  })
+
   test('binds the model value to a rendered GlInput', async () => {
     const original = { user: { name: 'Alice' } }
     const html = await renderToString(
@@ -251,7 +301,12 @@ describe('GlForm', () => {
     )
     const html = await renderToString(
       createSSRApp({
-        render: () => h(GlForm, { items: [{ name: 'custom', component: component as Component }] }),
+        render: () =>
+          h(GlForm, {
+            items: [
+              { name: 'custom', component: component as unknown as FormItemProps['component'] },
+            ],
+          }),
       }),
     )
 

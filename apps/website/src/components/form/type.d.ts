@@ -40,7 +40,12 @@ import type { UploadDraggerSlots } from '../upload-dragger/type'
 import type { UploadSlots } from '../upload/type'
 import type { components } from './components'
 
-type FormComponent = (Component & { is?: never; shapeFlag?: never }) | (() => VNode)
+type FormComponent =
+  | (Exclude<Component, FunctionalComponent<any>> & {
+      is?: never
+      shapeFlag?: never
+    })
+  | (() => VNode)
 
 type ComponentSlots = {
   autoComplete: AutoCompleteSlots
@@ -98,12 +103,16 @@ export type ComponentConfig =
 
 export type FormItemProps<Values = any> = AntFormItemProps<Values> & {
   name: NonNullable<AntFormItemProps<Values>['name']>
+  /** Bare functions are render callbacks; pass functional components as { is: component }. */
   component?: keyof typeof components | ComponentConfig | FormComponent
   gridItem?: GridItemProps
 }
 
 export type FormProps<Values = Record<string, any>> = AntFormProps<Values> & {
-  /** Model fields are updated in place; use a deeply reactive object for interactive forms. */
+  /**
+   * Model fields are updated in place; use a deeply reactive object for interactive forms.
+   * Set initial field values here, not with control props such as defaultValue or defaultChecked.
+   */
   model?: AntFormProps<Values>['model']
   items?: FormItemProps<Values>[]
   grid?: GridProps

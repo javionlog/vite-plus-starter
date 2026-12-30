@@ -1,6 +1,7 @@
 import type { FunctionalComponent } from 'vue'
 import type { FormItemProps } from '../../../src/components/form/type'
-import { h } from 'vue'
+import { defineComponent, h } from 'vue'
+import GlInput from '../../../src/components/input/index.vue'
 
 type Values = {
   title: string
@@ -21,6 +22,8 @@ export const items: FormItemProps<Values>[] = [
     component: { is: functional, props: { label: 'Custom' }, slots: { default: () => 'slot' } },
   },
   { name: 'render', component: () => h('span', 'render') },
+  { name: 'custom', component: defineComponent({ render: () => h('span', 'component') }) },
+  { name: 'title', component: GlInput },
 ]
 
 // Vue component props in these fixtures are checked by vue-tsc, not Oxlint's TypeScript service.
@@ -43,6 +46,8 @@ export const invalidField: FormItemProps<Values> = { name: 'missing' }
 export const invalidPath: FormItemProps<Values> = { name: ['user', 'missing'] }
 // @ts-expect-error Array paths require a numeric index.
 export const invalidIndex: FormItemProps<Values> = { name: ['rows', '0', 'label'] }
+// @ts-expect-error Functional components must be configured with { is: functional }.
+export const invalidFunctional: FormItemProps<Values> = { name: 'custom', component: functional }
 export const invalidInput: FormItemProps<Values> = {
   name: 'title',
   // @ts-expect-error Input's disabled prop is boolean.
