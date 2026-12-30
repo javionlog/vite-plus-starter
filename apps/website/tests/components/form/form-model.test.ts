@@ -3,7 +3,7 @@ import { effect, reactive, shallowRef, stop } from 'vue'
 import {
   createControlBindingProps,
   getControlValueProp,
-} from '../src/components/form/use-form-controls'
+} from '../../../src/components/form/use-form-controls'
 
 describe('form model binding', () => {
   test('uses the default value prop for unknown component names', () => {

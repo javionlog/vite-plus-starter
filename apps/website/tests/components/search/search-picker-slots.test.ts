@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vite-plus/test'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import GlSearch from '../src/components/search/index.vue'
+import GlSearch from '../../../src/components/search/index.vue'
 
 vi.mock('antdv-next', async importOriginal => {
   const original = await importOriginal<typeof import('antdv-next')>()

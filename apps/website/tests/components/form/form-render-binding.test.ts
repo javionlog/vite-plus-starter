@@ -1,10 +1,10 @@
 import { describe, expect, test, vi } from 'vite-plus/test'
-import { createSSRApp, h, shallowRef } from 'vue'
+import { createSSRApp, h, mergeProps, shallowRef } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import GlForm from '../src/components/form/index.vue'
-import { useFormControls } from '../src/components/form/use-form-controls'
-import GlInput from '../src/components/input/index.vue'
-import GlSearch from '../src/components/search/index.vue'
+import GlForm from '../../../src/components/form/index.vue'
+import { useFormControls } from '../../../src/components/form/use-form-controls'
+import GlInput from '../../../src/components/input/index.vue'
+import GlSearch from '../../../src/components/search/index.vue'
 
 vi.mock('antdv-next', async importOriginal => {
   const original = await importOriginal<typeof import('antdv-next')>()
@@ -22,7 +22,7 @@ vi.mock('antdv-next', async importOriginal => {
   }
 })
 
-vi.mock('../src/components/input/index.vue', async () => {
+vi.mock('../../../src/components/input/index.vue', async () => {
   const { defineComponent, h, onServerPrefetch } = await import('vue')
   return {
     default: defineComponent({
@@ -50,9 +50,13 @@ describe('rendered form control binding', () => {
             item: {
               name: 'name',
               component: () =>
-                h(GlInput, {
-                  'onUpdate:value': [() => calls.push('vnode-1'), () => calls.push('vnode-2')],
-                }),
+                h(
+                  GlInput,
+                  mergeProps(
+                    { 'onUpdate:value': () => calls.push('vnode-1') },
+                    { 'onUpdate:value': () => calls.push('vnode-2') },
+                  ),
+                ),
             },
             'onUpdate:value': () => calls.push('attrs'),
           }),

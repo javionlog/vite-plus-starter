@@ -1,7 +1,8 @@
+import type { Component } from 'vue'
 import { describe, expect, test } from 'vite-plus/test'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import GlSearch from '../src/components/search/index.vue'
+import GlSearch from '../../../src/components/search/index.vue'
 
 describe('GlSearch', () => {
   test('declares model as a runtime prop', async () => {
@@ -86,7 +87,7 @@ describe('GlSearch', () => {
   ])('checks required field paths in %s', async (model, name, disabled) => {
     const html = await renderToString(
       createSSRApp({
-        render: () => h(GlSearch, { model, items: [{ name, required: true }] }),
+        render: () => h(GlSearch as Component, { model, items: [{ name, required: true }] }),
       }),
     )
 

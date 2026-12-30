@@ -3,18 +3,18 @@ import * as antd from 'antdv-next'
 import { describe, expect, test, vi } from 'vite-plus/test'
 import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import GlCheckboxGroup from '../src/components/checkbox-group/index.vue'
-import GlCheckbox from '../src/components/checkbox/index.vue'
-import GlColorPicker from '../src/components/color-picker/index.vue'
-import GlRadioGroup from '../src/components/radio-group/index.vue'
-import GlRadio from '../src/components/radio/index.vue'
-import GlRate from '../src/components/rate/index.vue'
-import GlSegmented from '../src/components/segmented/index.vue'
-import GlSlider from '../src/components/slider/index.vue'
-import GlSwitch from '../src/components/switch/index.vue'
-import GlTransfer from '../src/components/transfer/index.vue'
-import GlUploadDragger from '../src/components/upload-dragger/index.vue'
-import GlUpload from '../src/components/upload/index.vue'
+import GlCheckboxGroup from '../../../src/components/checkbox-group/index.vue'
+import GlCheckbox from '../../../src/components/checkbox/index.vue'
+import GlColorPicker from '../../../src/components/color-picker/index.vue'
+import GlRadioGroup from '../../../src/components/radio-group/index.vue'
+import GlRadio from '../../../src/components/radio/index.vue'
+import GlRate from '../../../src/components/rate/index.vue'
+import GlSegmented from '../../../src/components/segmented/index.vue'
+import GlSlider from '../../../src/components/slider/index.vue'
+import GlSwitch from '../../../src/components/switch/index.vue'
+import GlTransfer from '../../../src/components/transfer/index.vue'
+import GlUploadDragger from '../../../src/components/upload-dragger/index.vue'
+import GlUpload from '../../../src/components/upload/index.vue'
 
 describe('form control wrappers', () => {
   test.each([
@@ -42,7 +42,7 @@ describe('form control wrappers', () => {
   )
 
   test('preserves default checked values', async () => {
-    for (const component of [GlCheckbox, GlRadio, GlSwitch]) {
+    for (const component of [GlCheckbox, GlRadio, GlSwitch] as Component[]) {
       const html = await renderToString(
         createSSRApp({ render: () => h(component, { defaultChecked: true }) }),
       )
@@ -68,7 +68,7 @@ describe('form control wrappers', () => {
   })
 
   test('forwards object scoped slots from each upstream control', async () => {
-    const wrappers = [
+    const wrappers: [Component, unknown][] = [
       [GlCheckbox, antd.Checkbox],
       [GlCheckboxGroup, antd.CheckboxGroup],
       [GlColorPicker, antd.ColorPicker],
@@ -81,7 +81,7 @@ describe('form control wrappers', () => {
       [GlTransfer, antd.Transfer],
       [GlUpload, antd.Upload],
       [GlUploadDragger, antd.UploadDragger],
-    ] as const
+    ]
     const node = h('strong', 'node')
     const array = ['a', 'b']
     const scope = { text: 'text', array, node, count: 42, checked: false }

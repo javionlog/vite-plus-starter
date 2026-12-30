@@ -3,11 +3,11 @@ import * as vue from 'vue'
 import { createRenderer, createSSRApp, defineComponent, h, nextTick, ref, ssrContextKey } from 'vue'
 import { compileTemplate, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
-import GlGridItem from '../src/components/grid-item/index.vue'
-import gridItemSource from '../src/components/grid-item/index.vue?raw'
-import GlGrid from '../src/components/grid/index.vue'
-import gridSource from '../src/components/grid/index.vue?raw'
-import { createGridLayout } from '../src/components/grid/layout'
+import GlGridItem from '../../../src/components/grid-item/index.vue'
+import gridItemSource from '../../../src/components/grid-item/index.vue?raw'
+import GlGrid from '../../../src/components/grid/index.vue'
+import gridSource from '../../../src/components/grid/index.vue?raw'
+import { createGridLayout } from '../../../src/components/grid/layout'
 
 vi.mock('@/composables', async () => {
   const { ref } = await import('vue')

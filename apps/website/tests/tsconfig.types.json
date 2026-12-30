@@ -1,4 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "include": ["../src", "fixtures/date-picker-types.vue", "fixtures/form-types.ts"]
-}

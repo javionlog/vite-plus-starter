@@ -99,7 +99,7 @@ function containsText(node: TestNode, text: string): boolean {
 }
 
 const wrappers = import.meta.glob<{ default: ReturnType<typeof defineComponent> }>(
-  '../src/components/*/index.vue',
+  '../../../src/components/*/index.vue',
 )
 
 describe('component client slots', () => {
@@ -139,7 +139,7 @@ describe('component client slots', () => {
     ['upload', 'Upload'],
     ['upload-dragger', 'UploadDragger'],
   ])('%s forwards dynamically added, replaced and removed slots', async (name, upstream) => {
-    const { default: Wrapper } = await wrappers[`../src/components/${name}/index.vue`]!()
+    const { default: Wrapper } = await wrappers[`../../../src/components/${name}/index.vue`]!()
     const state = ref(0)
     const label = ref('scoped')
     const control = ref<{ focus: () => string }>()

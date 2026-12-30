@@ -1,5 +1,5 @@
 import type { FunctionalComponent } from 'vue'
-import type { FormItemProps } from '../../src/components/form/type'
+import type { FormItemProps } from '../../../src/components/form/type'
 import { h } from 'vue'
 
 type Values = {

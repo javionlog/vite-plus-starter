@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vite-plus/test'
 import { createRenderer, h, nextTick, shallowRef, toRaw, useTemplateRef } from 'vue'
-import { useScreen } from '../src/composables/use-screen'
+import { useScreen } from '../../src/composables/use-screen'
 
 type Node = { style?: Record<string, string>; children: Node[] }
 
@@ -23,8 +23,10 @@ class MockResizeObserver {
   static instances: MockResizeObserver[] = []
   target?: Element
   disconnected = false
+  private callback: ResizeObserverCallback
 
-  constructor(private callback: ResizeObserverCallback) {
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
     MockResizeObserver.instances.push(this)
   }
 

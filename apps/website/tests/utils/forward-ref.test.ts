@@ -1,7 +1,7 @@
 import type { ComponentPublicInstance } from 'vue'
 import { describe, expect, test, vi } from 'vite-plus/test'
 import { createRenderer, defineComponent, h, nextTick, ref } from 'vue'
-import { forwardRef } from '../src/utils/forward-ref'
+import { forwardRef } from '../../src/utils/forward-ref'
 
 describe('forwardRef', () => {
   test('forwards current properties and binds methods to the instance', () => {

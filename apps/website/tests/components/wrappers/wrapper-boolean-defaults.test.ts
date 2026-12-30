@@ -1,16 +1,17 @@
+import type { Component } from 'vue'
 import { describe, expect, test, vi } from 'vite-plus/test'
 import { createRenderer, h, ssrContextKey } from 'vue'
-import GlCheckboxGroup from '../src/components/checkbox-group/index.vue'
-import GlCheckbox from '../src/components/checkbox/index.vue'
-import GlInputPassword from '../src/components/input-password/index.vue'
-import GlInputSearch from '../src/components/input-search/index.vue'
-import GlInput from '../src/components/input/index.vue'
-import GlRadioGroup from '../src/components/radio-group/index.vue'
-import GlRadio from '../src/components/radio/index.vue'
-import GlSlider from '../src/components/slider/index.vue'
-import GlSwitch from '../src/components/switch/index.vue'
-import GlTransfer from '../src/components/transfer/index.vue'
-import GlUpload from '../src/components/upload/index.vue'
+import GlCheckboxGroup from '../../../src/components/checkbox-group/index.vue'
+import GlCheckbox from '../../../src/components/checkbox/index.vue'
+import GlInputPassword from '../../../src/components/input-password/index.vue'
+import GlInputSearch from '../../../src/components/input-search/index.vue'
+import GlInput from '../../../src/components/input/index.vue'
+import GlRadioGroup from '../../../src/components/radio-group/index.vue'
+import GlRadio from '../../../src/components/radio/index.vue'
+import GlSlider from '../../../src/components/slider/index.vue'
+import GlSwitch from '../../../src/components/switch/index.vue'
+import GlTransfer from '../../../src/components/transfer/index.vue'
+import GlUpload from '../../../src/components/upload/index.vue'
 
 const mock = vi.hoisted(() => ({
   defaultValue: undefined as boolean | undefined,
@@ -196,7 +197,7 @@ describe('wrapper boolean defaults', () => {
           mock.defaultValue = defaultValue
           mock.received = undefined
           const app = renderer.createApp({
-            render: () => h(component, provided ? { [field]: value } : {}),
+            render: () => h(component as Component, provided ? { [field]: value } : {}),
           })
           app.provide(ssrContextKey, { modules: new Set() })
           try {

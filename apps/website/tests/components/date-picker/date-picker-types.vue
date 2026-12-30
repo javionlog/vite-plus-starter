@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import GlDatePicker from '../../src/components/date-picker/index.vue'
+import GlDatePicker from '../../../src/components/date-picker/index.vue'
 
 const picker = ref<InstanceType<typeof GlDatePicker>>()
 picker.value?.focus()

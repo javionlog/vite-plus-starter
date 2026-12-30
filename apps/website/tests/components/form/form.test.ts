@@ -4,9 +4,9 @@ import { describe, expect, test } from 'vite-plus/test'
 import { createSSRApp, h } from 'vue'
 import { defineComponent } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { components } from '../src/components/form/components'
-import GlForm from '../src/components/form/index.vue'
-import GlInput from '../src/components/input/index.vue'
+import { components } from '../../../src/components/form/components'
+import GlForm from '../../../src/components/form/index.vue'
+import GlInput from '../../../src/components/input/index.vue'
 
 describe('GlForm', () => {
   test('registers the wrapped controls', () => {
