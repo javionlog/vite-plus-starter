@@ -139,14 +139,14 @@ const getFormAttrs = () => {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 :deep(.gl-search-form) {
   display: flex;
   gap: 16px;
   align-items: flex-start;
 }
 
-:deep(.ant-form-item) {
+:deep(.#{$prefix}form-item) {
   margin: 0;
 }
 
@@ -160,7 +160,7 @@ const getFormAttrs = () => {
   flex: none;
 }
 
-.gl-search-actions-item :deep(.ant-form-item-label) {
+.gl-search-actions-item :deep(.#{$prefix}form-item-label) {
   visibility: hidden;
 }
 

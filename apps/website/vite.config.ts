@@ -14,6 +14,17 @@ const getPath = (path: string) => {
 }
 
 export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: (source: string, filename: string) =>
+          filename.replaceAll('\\', '/').split('?')[0] ===
+          getPath('src/styles/variables.scss').replaceAll('\\', '/')
+            ? source
+            : `@use "@/styles/variables.scss" as *;\n${source}`,
+      },
+    },
+  },
   plugins: [
     vue(),
     vueJsx(),

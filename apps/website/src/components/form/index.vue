@@ -80,30 +80,37 @@ defineExpose<Expose>(exposed)
   min-width: 0;
 }
 
-:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-label) {
+:deep(.#{$prefix}form-item-horizontal > .#{$prefix}form-item-row > .#{$prefix}form-item-label) {
   flex: 0 0 100px;
   max-width: 100px;
   padding: 0;
   text-align: end;
 }
 
-:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-label-left) {
+:deep(
+  .#{$prefix}form-item-horizontal > .#{$prefix}form-item-row > .#{$prefix}form-item-label-left
+) {
   text-align: start;
 }
 
-:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-label > label::after) {
+:deep(
+  .#{$prefix}form-item-horizontal
+    > .#{$prefix}form-item-row
+    > .#{$prefix}form-item-label
+    > label::after
+) {
   visibility: visible;
 }
 
-:deep(.ant-form-item-horizontal > .ant-form-item-row > .ant-form-item-control) {
+:deep(.#{$prefix}form-item-horizontal > .#{$prefix}form-item-row > .#{$prefix}form-item-control) {
   flex: 1 1 0;
   min-width: 0;
 }
 
-:deep(.ant-form-item-control) {
+:deep(.#{$prefix}form-item-control) {
   max-width: 100%;
 
-  .ant-picker {
+  .#{$prefix}picker {
     width: 100%;
   }
 }

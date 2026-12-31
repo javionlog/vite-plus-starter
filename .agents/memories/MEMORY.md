@@ -17,6 +17,11 @@
 - Vite test SSR transforms template SFCs without client render; mounted custom-renderer tests need client template compilation or another transform.
 - Vue 3.5 functional component refs resolve to the root host node; fragments expose their anchor, not an inner control.
 - GlGrid 顺序 getItemProps 无法识别独立子组件渲染边界；子组件应使用 getItemsProps 一次计算完整列表。
+- antdv-next 的 CollapsePanel、DescriptionsItem、TimelineItem 由父组件读取 vnode.type 标记与 props；须保持上游组件身份。
+- vue-tsc rejects SFC `export { Component as default }` as duplicate default; import then `export default Component` preserves identity.
+- @v-c/table detects fixed summaries by vnode.type.name === 'TableSummary'; wrappers must preserve the original component identity.
+- Vite/Vitest 加载 unplugin-vue-components 配置时会重写 src/types/components.d.ts，可能影响并行工作。
+- pnpm exec 在此环境可能触发自动安装并因未批准的构建脚本失败；可直接运行已安装的 vue-tsc bin。
 
 ## 工作方式反馈
 
